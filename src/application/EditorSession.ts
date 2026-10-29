@@ -3,13 +3,18 @@ import type { SvgDocument } from '../domain/SvgDocument.js';
 
 export class EditorSession {
   private current: SvgDocument | undefined;
-  private currentPath: string | undefined;
-  get path(): string | undefined { return this.currentPath; }
+  private defaultSavePath: string | undefined;
+  get path(): string | undefined { return this.defaultSavePath; }
   document(): SvgDocument {
     if (!this.current) throw new EditorError("no document. use 'init' or 'read' first");
     return this.current;
   }
-  replace(document: SvgDocument, path?: string): void { this.current = document; this.currentPath = path; }
+  replace(document: SvgDocument, path?: string): void {
+    this.current = document;
+    this.defaultSavePath = path;
+  }
   restore(document: SvgDocument): void { this.current = document; }
-  savedTo(path: string): void { this.currentPath = path; }
+  // Pin the read path, or the first successful save path for a new document.
+  // Saving another copy must not change where a later parameterless save goes.
+  savedTo(path: string): void { this.defaultSavePath ??= path; }
 }

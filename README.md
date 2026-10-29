@@ -13,6 +13,10 @@ npm run cli
 
 输入 `help` 查看命令；使用 Ctrl+C 或 Ctrl+D 退出。命令与参数大小写敏感；带空格参数用双引号；只有整行以 `#` 开头时才作为注释。
 
+每次启动 CLI 时，内存中都没有当前文档。`init` 创建空画布；`read` 才会加载已有 SVG。在 VS Code 中打开或预览一个文件，不会自动把它加载进 CLI。
+
+### 新建图形
+
 ```text
 init 800 600
 create g node
@@ -31,6 +35,36 @@ Get-Content -Encoding UTF8 examples/flowchart.commands | npm run cli
 ```
 
 `demo.svg` 可用浏览器打开。标准输入为管道时省略欢迎语和提示符，方便脚本回放。
+
+### 继续编辑已有文件
+
+重新运行 `npm run cli` 后，在 `svg>` 下输入（这里假设 demo.svg 是上面的示例生成的文件）：
+
+```text
+read demo.svg
+tree
+move node 50 0
+save
+```
+
+修改任何图形前先用 `tree` 确认 ID。例如要删除 `c1`，先读入含有该圆的 SVG，再执行 `delete c1`；重新 `init` 会得到一张没有 `c1` 的空画布。
+
+### 默认保存路径
+
+- `read a.svg` 后，无参数 `save` 始终写回 a.svg；中间执行 `save b.svg` 只另存一份，不切换默认路径。
+- `init` 后还没有默认路径，必须先执行一次带路径的保存。第一次成功的 `save demo.svg` 将 demo.svg 设为默认路径，之后另存其他文件也不改变它。
+- 再次 `read` 会切换当前文档和默认路径；再次 `init` 会清空当前画布和默认路径。
+- 保存失败不会建立或改变默认路径，也不会清空撤销/重做历史。
+- 成功保存后会按作业要求禁用 undo/redo，直到下一次成功编辑。需要撤销时请在保存前操作。
+
+### 在 VS Code 中预览
+
+1. 打开项目文件夹，在“终端 → 新建终端”中运行 `npm run cli`。
+2. 使用 `init` 创建图形，或用 `read demo.svg` 加载已有文件；编辑后执行 `save demo.svg`。
+3. 安装 Simon Siefke 的 Svg Preview 扩展，打开 demo.svg，在命令面板运行 `Svg Preview: Open Preview to the Side`。
+4. 后续每次 CLI 编辑后都需要保存；如果预览未更新，运行 `Svg Preview: Reload Preview`。也可在浏览器打开文件并刷新。
+
+CLI 操作的是内存文档，预览显示的是磁盘文件；两者通过 read/save 衔接。预览文件若有尚未保存的手工修改，请先处理这些修改再让 CLI 写入，避免覆盖。
 
 ## 开发检查
 

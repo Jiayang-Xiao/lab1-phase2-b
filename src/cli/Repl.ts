@@ -12,6 +12,7 @@ export class Repl {
     const input = createInterface({ input: stdin, crlfDelay: Infinity });
     if (interactive) {
       stdout.write("svg-editor 0.1 — type 'help' for commands; Ctrl+C / Ctrl+D to exit\n");
+      stdout.write('当前未加载文档。新建画布：init 800 600；编辑已有文件：read preview.svg\n');
       stdout.write('svg> ');
     }
     for await (const line of input) {

@@ -34,6 +34,18 @@ export class Editor {
     'ungroup <gid>', 'addto <gid> <id>', 'front <id>', 'back <id>',
     'tree [id]', 'show <id>', 'help', 'undo', 'redo',
   ];
+  private readonly usage = [
+    '', 'New drawing (init creates an empty canvas):',
+    '  init 800 600', '  create circle c1 100 100 20 red', '  save preview.svg',
+    '', 'Edit an existing drawing:',
+    '  read preview.svg', '  tree', '  delete c1', '  save',
+    '', 'Opening an SVG in VS Code does not load it into this CLI.',
+    'After restarting, use read <file.svg> to continue editing.',
+    'Save changes before refreshing the SVG preview.',
+    'save without a path uses the read path, or the first successful save path after init.',
+    'Saving another copy does not change that default path.',
+    'Successful init/read/save or canvas resize blocks undo/redo until the next edit.',
+  ];
 
   constructor(private readonly store: DocumentStore, factory: ShapeFactory) {
     const edit = (command: Command): string => this.history.execute(command);
@@ -53,7 +65,7 @@ export class Editor {
       ['back', args => edit(new ReorderCommand(args, false))],
       ['tree', args => { args.count(0, 1); return this.formatter.tree(this.session.document(), args.rest(0)[0]); }],
       ['show', args => { args.count(1); return this.formatter.show(this.session.document(), args.at(0)); }],
-      ['help', args => { args.count(0); return this.syntax.join('\n'); }],
+      ['help', args => { args.count(0); return [...this.syntax, ...this.usage].join('\n'); }],
       ['undo', args => { args.count(0); return this.history.undo(); }],
       ['redo', args => { args.count(0); return this.history.redo(); }],
     ]);
