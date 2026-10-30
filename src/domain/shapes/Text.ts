@@ -9,6 +9,9 @@ export class Text extends GeometricShape {
   private content = '';
 
   override get textContent(): string { return this.content; }
+  override geometrySummary(compact = false): string {
+    return compact ? `(${this.value('x')},${this.value('y')})` : super.geometrySummary();
+  }
   override initialize(args: readonly string[]): void {
     if (args.length !== 3) throw new EditorError('invalid parameters for text');
     this.set('x', args[0]!);

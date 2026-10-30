@@ -9,6 +9,9 @@ export class MoveCommand implements Command {
     const shape = document.find(this.args.at(0));
     const dx = this.args.number(1), dy = this.args.number(2);
     shape.move(dx, dy);
-    return `${shape.type}#${shape.id} moved by (${dx},${dy})`;
+    return shape.movementSummary(dx, dy);
+  }
+  undoMessage(before: SvgDocument): string {
+    return before.find(this.args.at(0)).movementSummary(-this.args.number(1), -this.args.number(2), true);
   }
 }

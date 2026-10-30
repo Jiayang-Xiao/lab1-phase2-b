@@ -1,12 +1,12 @@
 import { EditorError } from '../domain/EditorError.js';
-import type { SvgDocument } from '../domain/SvgDocument.js';
+import { HistoryEntry } from './HistoryEntry.js';
 import type { Command } from './commands/Command.js';
 import { EditorSession } from './EditorSession.js';
 
 /** Command + document snapshots: execute on a draft and commit only on success. */
 export class History {
-  private readonly past: SvgDocument[] = [];
-  private readonly future: SvgDocument[] = [];
+  private readonly past: HistoryEntry[] = [];
+  private readonly future: HistoryEntry[] = [];
   private blocked = false;
   constructor(private readonly session: EditorSession) {}
 
@@ -14,7 +14,8 @@ export class History {
     const before = this.session.document();
     const draft = before.clone();
     const result = command.execute(draft);
-    this.past.push(before);
+    const undoFeedback = command.undoMessage(before);
+    this.past.push(new HistoryEntry(before, draft, undoFeedback, result));
     this.future.length = 0;
     this.session.restore(draft);
     this.blocked = false;
@@ -29,17 +30,17 @@ export class History {
     this.checkAllowed();
     const previous = this.past.pop();
     if (!previous) throw new EditorError('nothing to undo');
-    this.future.push(this.session.document());
-    this.session.restore(previous);
-    return 'undo completed';
+    this.future.push(previous);
+    this.session.restore(previous.before);
+    return previous.undoFeedback;
   }
   redo(): string {
     this.checkAllowed();
     const next = this.future.pop();
     if (!next) throw new EditorError('nothing to redo');
-    this.past.push(this.session.document());
-    this.session.restore(next);
-    return 'redo completed';
+    this.past.push(next);
+    this.session.restore(next.after);
+    return next.redoFeedback;
   }
   private checkAllowed(): void {
     this.session.document();

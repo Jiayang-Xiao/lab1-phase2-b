@@ -38,9 +38,18 @@ export abstract class Shape {
   remove(_shape: Shape): void { throw new EditorError(`not a container: ${this.id}`); }
 
   describe(): string {
-    const attrs = [...this.attributes].map(([key, value]) => `${key}=${value}`).join(' ');
+    const attrs = [this.geometrySummary(true), this.styleSummary()].filter(Boolean).join(' ');
     const content = this.textContent === undefined ? '' : ` ${JSON.stringify(this.textContent)}`;
     return `${this.type}#${this.id}${attrs ? `  ${attrs}` : ''}${content}`;
+  }
+
+  geometrySummary(_compact = false): string { return ''; }
+  styleSummary(): string {
+    return ['fill', 'stroke', 'stroke-width'].filter(key => this.attributes.has(key))
+      .map(key => `${key}=${this.attributes.get(key)}`).join(' ');
+  }
+  movementSummary(dx: number, dy: number, backward = false): string {
+    return `${this.type}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
   }
 
   protected copyTo(target: Shape): void {

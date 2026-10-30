@@ -1,0 +1,22 @@
+# Run from a scratch folder if you want to keep the generated replay.svg separate.
+init 400 300
+create g scene
+create circle c1 100 100 20 red in scene
+create text title 10 30 "Demo" in scene
+move c1 30 0
+undo
+redo
+set title text "Updated"
+undo
+redo
+group node c1 title
+tree
+delete c1
+undo
+show c1
+save replay.svg
+undo
+read replay.svg
+tree
+delete missing
+show c1

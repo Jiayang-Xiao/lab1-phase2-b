@@ -68,6 +68,16 @@ CLI 操作的是内存文档，预览显示的是磁盘文件；两者通过 rea
 
 ## 开发检查
 
+`tree` 使用紧凑几何信息（矩形 w/h、文本坐标、线段端点）；`show` 分行显示父容器、几何、样式与文本。叶子移动显示结果坐标，容器移动显示增量；undo/redo 显示对应图形和操作结果。
+
+第二轮验收脚本及预期输出位于 `examples/round2.commands`、`round2.stdout.txt` 和 `round2.stderr.txt`。从项目根目录回放：
+
+```powershell
+Get-Content -Encoding UTF8 examples/round2.commands | npm run cli
+```
+
+脚本会创建 replay.svg，并故意触发“保存后禁止撤销”和“图形不存在”两条错误。预期输出文件对应 CLI 本身的两个输出流；npm 会额外输出启动信息。自动化 CLI 测试在临时目录运行实际入口并比对两个输出流，不覆盖本地预览文件。
+
 ```powershell
 npm run typecheck
 npm test

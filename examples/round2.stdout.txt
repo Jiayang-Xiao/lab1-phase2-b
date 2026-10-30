@@ -1,0 +1,31 @@
+canvas 400x300 created
+g#scene created
+circle#c1 created in g#scene
+text#title created in g#scene
+circle#c1 moved to (130,100)
+circle#c1 moved back to (100,100)
+circle#c1 moved to (130,100)
+text#title updated: text="Updated"
+text#title updated: text="Demo"
+text#title updated: text="Updated"
+g#node created with 2 children
+svg (400x300)
+└── g#scene
+    └── g#node
+        ├── circle#c1  cx=130 cy=100 r=20 fill=red
+        └── text#title  (10,30) "Updated"
+circle#c1 deleted
+circle#c1 restored into g#node
+circle#c1  parent=g#node
+  cx=130 cy=100 r=20
+  fill=red
+saved to replay.svg (4 elements)
+read replay.svg (4 elements)
+svg (400x300)
+└── g#scene
+    └── g#node
+        ├── circle#c1  cx=130 cy=100 r=20 fill=red
+        └── text#title  (10,30) "Updated"
+circle#c1  parent=g#node
+  cx=130 cy=100 r=20
+  fill=red

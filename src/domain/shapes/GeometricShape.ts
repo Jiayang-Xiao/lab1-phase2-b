@@ -7,6 +7,16 @@ export abstract class GeometricShape extends Shape {
   protected abstract readonly yCoordinates: readonly string[];
   protected readonly nonnegative: readonly string[] = [];
   protected readonly paint: string | undefined = 'fill';
+  protected readonly compactNames: Readonly<Record<string, string>> = {};
+
+  override geometrySummary(compact = false): string {
+    return this.geometry.map(key => `${compact ? this.compactNames[key] ?? key : key}=${this.value(key)}`).join(' ');
+  }
+
+  override movementSummary(_dx: number, _dy: number, backward = false): string {
+    const points = this.xCoordinates.map((key, index) => `(${this.value(key)},${this.value(this.yCoordinates[index]!)})`);
+    return `${this.type}#${this.id} moved ${backward ? 'back ' : ''}to ${points.join(' -> ')}`;
+  }
 
   override initialize(args: readonly string[]): void {
     const count = this.geometry.length;

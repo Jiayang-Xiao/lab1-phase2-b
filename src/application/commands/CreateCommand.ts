@@ -5,6 +5,7 @@ import { CommandArguments } from './CommandArguments.js';
 
 export class CreateCommand implements Command {
   constructor(private readonly args: CommandArguments, private readonly factory: ShapeFactory) {}
+  undoMessage(): string { return `${this.args.at(0)}#${this.args.at(1)} deleted`; }
   execute(document: SvgDocument): string {
     this.args.count(2, Infinity);
     const type = this.args.at(0);

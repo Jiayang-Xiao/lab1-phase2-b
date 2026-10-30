@@ -94,6 +94,16 @@ Infra --> App : ShapeFactory
 - 本轮未改变模块目录或依赖方向；会话规则位于 application，终端指引位于 cli，存储仍经 DocumentStore 接口执行。
 - 验证结果：新增 test/session.test.ts 的 6 项回归测试，合计 14/14 通过；npm run typecheck 和 npm run build 通过。
 
+### 2026-10-30：第二轮完善——显示、历史反馈与验收覆盖
+
+- 将 tree/show 的格式统一：Shape 提供样式和几何摘要的多态接口，GeometricShape 统一几何明细，Rect/Text/Line 覆盖紧凑显示；未增加按图形类型名分派。
+- Command 增加 undoMessage(before)，各编辑命令提供撤销摘要；新增同名文件 HistoryEntry 保存前后快照与撤销/重做反馈。撤销仍恢复快照，重做直接恢复编辑后的快照，不重新执行命令。
+- 移动叶子显示结果坐标，移动容器显示整体增量；删除撤销显示恢复的父容器，属性撤销显示原值或 unset。重做复用原成功反馈。
+- 在修改输出后同步调整既有文本显示断言，并新增六类全部属性、十种编辑操作的双向历史恢复、浮点/大小写/缺省样式、嵌套编辑中途溢出等测试。
+- 新增 examples/round2.commands 和两个预期输出文件；test/cli.test.ts 启动真实进程，在临时目录回放、比对 stdout/stderr，并检查生成 SVG 内容。
+- 目录层次保持原方案；HistoryEntry 属于 application，图形摘要只依赖领域自身，终端和 XML 实现没有进入领域层。
+- 验证结果：npm test 为 35/35 通过（含真实 CLI 回放），npm run typecheck 和 npm run build 均通过。要求与测试的对应关系见 [acceptance.md](acceptance.md)；浏览器视觉验收仍未完成。
+
 ## 三、一致性自查
 
 ### 1. 模块划分
@@ -135,7 +145,7 @@ test/editor.test.ts 覆盖：分词与颜色参数；六种图形；容器移动
 
 1. 这是后续迭代的可运行框架，不声明已经完成全部作业验收。
 2. SVG 读入仅覆盖六种图形和规定属性。暂不支持 transform、path、defs、样式表、tspan、单位后缀和非等同画布的 viewBox；不支持时明确报错。可能需要根据教师对“读入外部 SVG”的范围解释扩展。
-3. undo/redo 当前回显通用摘要，move 回显增量；tree 内联完整属性名（width/height），show 使用紧凑格式。若要求逐字匹配示例，应进一步统一展示格式。
+3. 第二轮已统一 tree/show 并提供各编辑命令的撤销/重做摘要；空值或缺省属性通过省略或 unset 表达。保留作业之外的 SVG 属性范围限制。
 4. 文档命令成功后清空旧历史并设置禁止标记；下一次成功编辑建立新历史。文档只规定禁用至下次编辑，没有明确旧历史保留策略，此处选择不跨文档或保存边界撤销。
 5. 跨父容器 group 按编辑前文档深度优先顺序收编，放在首个选中节点原来的父级与位置。这是对未明确规则的初版解释，应确认。
 6. front 将元素移到同级 SVG 子节点末尾（视觉最前），back 移到开头（视觉最后）。

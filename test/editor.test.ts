@@ -42,7 +42,7 @@ test('all six shapes, nested composite movement and geometric scaling', async ()
   assert.match(await run('show c'), /cx=30 cy=20 r=10/);
   assert.match(await run('show e'), /cx=30 cy=20 rx=6 ry=8/);
   assert.match(await run('show l'), /x1=30 y1=20 x2=70 y2=60/);
-  assert.match(await run('show t'), /x=30 y=20.*"hello world"/);
+  assert.match(await run('show t'), /x=30 y=20[\s\S]*text="hello world"/);
   assert.match(await run('tree scene'), /^g#scene/);
 });
 

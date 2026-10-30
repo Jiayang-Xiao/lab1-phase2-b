@@ -13,7 +13,12 @@ export class TreeFormatter {
     const shape = document.find(id);
     const parent = shape.parent;
     const parentLabel = parent?.parent ? `${parent.type}#${parent.id}` : 'svg';
-    return `${shape.describe()}\n  parent=${parentLabel}`;
+    return [
+      `${shape.type}#${shape.id}  parent=${parentLabel}`,
+      ...[shape.geometrySummary(), shape.styleSummary(),
+        shape.textContent === undefined ? '' : `text=${JSON.stringify(shape.textContent)}`]
+        .filter(Boolean).map(line => `  ${line}`),
+    ].join('\n');
   }
   private children(shapes: readonly Shape[], prefix: string): string[] {
     return shapes.flatMap((shape, index) => {
