@@ -1,0 +1,1 @@
+{"name":"@svgframe/plugin-command-dir","type":"module","main":"./activate.ts","contributes":{"commands":["dir"]}}
