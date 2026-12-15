@@ -1,0 +1,31 @@
+{
+  "base": "9b4a358f9d52d97b99ca1724d9eb2eebf73f1799",
+  "code": "46191ba7f51f2f51cf5ae2f8484a84963e43925c",
+  "config": "fbb97f049e32d6b6a003b82d66da2469901b3e33",
+  "verifiedPaths": [
+    "src/application",
+    "src/domain",
+    "src/extensions",
+    "src/infrastructure",
+    "src/host"
+  ],
+  "codeChanges": [
+    "docs/metrics/framework/files.md",
+    "docs/metrics/framework/metrics.json",
+    "plugins/command-dir/DirCommand.ts",
+    "plugins/command-dir/activate.ts",
+    "plugins/command-dir/index.ts",
+    "plugins/command-dir/package.json",
+    "src/main.ts",
+    "test/dir.test.ts"
+  ],
+  "configChanges": [
+    "plugins.config.json",
+    "plugins/command-dir/DirCommand.ts",
+    "plugins/command-dir/activate.ts",
+    "plugins/command-dir/index.ts",
+    "plugins/command-dir/package.json",
+    "test/dir.test.ts"
+  ],
+  "kernelAndExistingImplementationsUnchanged": true
+}

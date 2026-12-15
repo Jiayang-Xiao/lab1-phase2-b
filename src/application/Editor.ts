@@ -100,7 +100,7 @@ export class Editor implements ExecutionContext {
   }
   tree(id?: string): string { return this.formatter.tree(this.session.document(), id, this.savedDocument); }
   show(id: string): string { return this.formatter.show(this.session.document(), id); }
-  help(): string { return [...this.factory.registry.commandList().map(command => command.syntax), ...this.usage].join('\n'); }
+  help(): string { return [...this.factory.registry.commandList().map(command => command.syntax), ...this.factory.registry.shapeSyntax(), ...this.usage].join('\n'); }
   undo(): string { this.requireMode('history'); const result=this.history.undo(); this.notify('undo'); return result; }
   redo(): string { this.requireMode('history'); const result=this.history.redo(); this.notify('redo'); return result; }
 }

@@ -17,13 +17,14 @@ export class ExtensionRegistry {
   getShape(name: string): ShapeProvider | undefined { return this.shapes.get(name); }
   getCommand(name: string): Command | undefined { return this.commands.get(name); }
   commandList(): readonly Command[] { return [...this.commands.values()]; }
+  shapeSyntax(): readonly string[] { return [...this.shapes.values()].flatMap(provider=>provider.syntax ? [provider.syntax] : []); }
   async activate(plugin: Plugin, manifest: PluginManifest, options?: unknown): Promise<boolean> {
     const shapes = new Map<string, ShapeProvider>(), commands = new Map<string, Command>();
     const attributes = new Map<string, AttributeHandler>(), decorators = new Map<string, TreeDecorator>();
     let open = true;
     const add = <T>(category: string, base: Map<string, T>, staged: Map<string, T>, name: string, value: T): void => {
       if (!open) throw new EditorError('plugin registration is closed');
-      if (!name || /[\r\n]/.test(name)) throw new EditorError('invalid registration name');
+      if (!name || /[\s\x00-\x1f]/.test(name)) throw new EditorError('invalid registration name');
       if (base.has(name) || staged.has(name)) throw new EditorError(`duplicate registration: ${category}/${name}`);
       staged.set(name, value);
     };
@@ -32,7 +33,7 @@ export class ExtensionRegistry {
       get directory() { if (!directory) throw new EditorError('directory service unavailable'); return directory; },
       createShape: (type,id,args)=>this.createShape(type,id,args),
       registerShape: (name, value) => {
-        if (value.type !== name || typeof value.create !== 'function' || typeof value.read !== 'function') throw new EditorError('invalid shape provider');
+        if (value.type !== name || typeof value.create !== 'function' || typeof value.read !== 'function' || (value.syntax!==undefined && typeof value.syntax!=='string')) throw new EditorError('invalid shape provider');
         add('shapes', this.shapes, shapes, name, value);
       },
       registerCommand: (name, value) => {
@@ -59,7 +60,7 @@ export class ExtensionRegistry {
         const category = key as keyof typeof actual;
         const names = declared[category] ?? [];
         return Array.isArray(names) && names.every(name => typeof name === 'string') &&
-          new Set(names).size === names.length && [...names].sort().join('\0') === actual[category].sort().join('\0');
+          new Set(names).size === names.length && names.length === actual[category].length && [...names].sort().join('\0') === actual[category].sort().join('\0');
       }) && Object.keys(declared).every(key => key in actual);
       if (!valid) throw new EditorError(`plugin manifest mismatch: ${manifest.name} (declared: ${JSON.stringify(declared)}, registered: ${JSON.stringify(actual)})`);
       for (const [name,value] of shapes) this.shapes.set(name,value);

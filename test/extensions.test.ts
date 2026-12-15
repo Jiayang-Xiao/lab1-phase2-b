@@ -74,3 +74,24 @@ test('command errors after edit roll back transaction and no success event leaks
   await assert.rejects(run('broken'),/post edit error/);assert.equal(await run('tree'),before);
   await run('redo');assert.match(await run('show r'),/x=3/);
 });
+
+test('a failed activation leaves no shapes, decorators or attribute handlers behind',async()=>{
+  const host=await createHost();
+  const register=(ctx:PluginContext)=>{
+    ctx.registerShape('sample',{type:'sample',syntax:'create sample <id>',create:()=>{throw new Error('fixture');},read:()=>{throw new Error('fixture');}});
+    ctx.registerDecorator('sample-tag',{decorate:()=> 'sample'});
+    ctx.registerAttribute('sample-attr',{handles:()=>false,apply:()=>{}});
+  };
+  assert.equal(await host.registry.activate(new TestPlugin(ctx=>{register(ctx);throw new Error('rollback');}),{name:'bad',contributes:{shapes:['sample'],decorators:['sample-tag'],attributes:['sample-attr']}}),false);
+  assert.equal(host.registry.getShape('sample'),undefined);
+  assert.equal(await host.registry.activate(new TestPlugin(register),{name:'good',contributes:{shapes:['sample'],decorators:['sample-tag'],attributes:['sample-attr']}}),true);
+  assert.match(await host.editor.execute(['help']),/create sample <id>/);
+});
+test('attribute handles mutations are rejected without touching document or history',async()=>{
+  const host=await createHost(),run=(s:string)=>host.editor.execute(new Tokenizer().parse(s));
+  await run('init');await run('create text t 0 0 "old"');
+  await host.registry.activate(new TestPlugin(ctx=>ctx.registerAttribute('impure',{handles:shape=>{shape.set('text','mutated');return true;},apply:()=>{}})),{name:'impure',contributes:{attributes:['impure']}});
+  await assert.rejects(run('set t text new'),/pure boolean query/);
+  assert.match(await run('show t'),/text="old"/);
+  await run('undo');assert.equal(await run('tree'),'svg (800x600)');
+});

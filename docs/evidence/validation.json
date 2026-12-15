@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15",
+  "node": "v24.14.1",
+  "npm": "11.11.0",
+  "phase1Baseline": "1ba8f9243564bd01e01fda31926e74530febee3a",
+  "checks": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "tests": 48,
+      "passed": 48
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    }
+  ],
+  "scope": "Member A only; final and p2 tags not created; production B plugins pending."
+}

@@ -1,0 +1,69 @@
+
+> svg-editor-cli@0.1.0 test
+> tsx --test test/*.test.ts
+
+✔ code and configuration assemblies produce byte-identical dir output in a fixed directory (923.774ms)
+✔ no-extension Phase 2 output matches the actual committed Phase 1 baseline byte for byte (1502.5549ms)
+✔ actual CLI replays the acceptance script and matches both output streams (493.6819ms)
+✔ directory command is independently testable: grouping, hidden items, stable sorting, empty and failure (2.2579ms)
+✔ real filesystem adapter, no SVG document, independent enable/disable and unchanged undo/redo on success or failure (39.7939ms)
+✔ tokenizer preserves colors, quoted whitespace, escaped quotes and empty text (3.032ms)
+✔ all six shapes, nested composite movement and geometric scaling (6.627ms)
+✔ group is one undo unit; display and failed edits preserve redo (2.5411ms)
+✔ cycles, ancestor selections and invalid attributes leave state unchanged (2.3531ms)
+✔ nested ungroup and delete restore exact order and parentage (1.6238ms)
+✔ front/back, addto and subtree deletion maintain sibling order (1.3086ms)
+✔ SVG round trip preserves text, styles, structure and collision-free generated IDs (8.6293ms)
+✔ document commands block history; failed IO and canvas queries preserve it (27.8996ms)
+✔ activation validates manifests and atomically rolls back every category (3.9266ms)
+✔ attribute handlers use draft transactions; conflicts and partial failures preserve redo and notifications (8.8586ms)
+✔ successful custom attribute mutation is one undo unit, ordinary attributes use fallback (1.2822ms)
+✔ decorators compose in registration order, cover root/subtree, and have isolated contexts (1.1551ms)
+✔ command errors after edit roll back transaction and no success event leaks (1.7671ms)
+✔ a failed activation leaves no shapes, decorators or attribute handlers behind (1.9519ms)
+✔ attribute handles mutations are rejected without touching document or history (0.8631ms)
+✔ loader diagnoses all failures, rolls back registrations, skips disabled and continues (78.1428ms)
+✔ show and tree follow the assignment format for geometry, text and styles (7.2182ms)
+✔ move, undo, redo and delete feedback identify the restored target (2.4862ms)
+✔ rect: every whitelisted attribute supports set, undo and redo (3.9095ms)
+✔ circle: every whitelisted attribute supports set, undo and redo (3.2151ms)
+✔ ellipse: every whitelisted attribute supports set, undo and redo (3.4582ms)
+✔ line: every whitelisted attribute supports set, undo and redo (3.784ms)
+✔ text: every whitelisted attribute supports set, undo and redo (1.7922ms)
+✔ g: every whitelisted attribute supports set, undo and redo (1.2825ms)
+✔ create rect extra 0 0 1 1 in scene: history restores geometry, parents and sibling positions (2.2012ms)
+✔ delete node: history restores geometry, parents and sibling positions (1.8352ms)
+✔ move node 2.5 -1.5: history restores geometry, parents and sibling positions (1.4185ms)
+✔ scale scene 2: history restores geometry, parents and sibling positions (1.5129ms)
+✔ set a fill blue: history restores geometry, parents and sibling positions (1.1152ms)
+✔ group pair a b: history restores geometry, parents and sibling positions (1.6423ms)
+✔ ungroup node: history restores geometry, parents and sibling positions (1.3446ms)
+✔ addto target a: history restores geometry, parents and sibling positions (1.5061ms)
+✔ front a: history restores geometry, parents and sibling positions (1.2232ms)
+✔ back b: history restores geometry, parents and sibling positions (0.6664ms)
+✔ floating coordinates, case-sensitive IDs and omitted paint survive serialization (8.4241ms)
+✔ overflow halfway through a nested edit leaves the document and history intact (0.8147ms)
+✔ composite test provider uses only public contracts: create/read/serialize/clone/guards and whole-subtree IDs (20.5902ms)
+✔ new sessions have no document; help explains loading; init starts an empty canvas (6.0495ms)
+✔ a restarted editor must read the saved SVG before deleting its circle (44.5783ms)
+✔ save without a path keeps the read path after saving another copy (17.6346ms)
+✔ new documents use their first successful save path until init resets it (7.4477ms)
+✔ failed saves preserve the default path, document and undo/redo history (5.7607ms)
+✔ a failed first save does not establish a path or block editing history (5.0664ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2601.6965
+
+
+> svg-editor-cli@0.1.0 typecheck
+> tsc --noEmit
+
+
+
+> svg-editor-cli@0.1.0 build
+> tsc -p tsconfig.json && node scripts/copy-build.mjs

@@ -1,0 +1,55 @@
+[DIR]  folder
+[FILE]  .hidden
+[FILE]  file.txt
+init [w] [h]
+read <file.svg>
+save [file.svg]
+canvas [w] [h]
+create rect <id> <x> <y> <w> <h> [fill] [in <gid>]
+create circle <id> <cx> <cy> <r> [fill] [in <gid>]
+create ellipse <id> <cx> <cy> <rx> <ry> [fill] [in <gid>]
+create line <id> <x1> <y1> <x2> <y2> [stroke] [in <gid>]
+create text <id> <x> <y> "content" [in <gid>]
+create g <id> [in <gid>]
+delete <id>
+move <id> <dx> <dy>
+scale <id> <factor>
+set <id> <attr> <value>
+group <newGid> <id1> <id2>…
+ungroup <gid>
+addto <gid> <id>
+front <id>
+back <id>
+tree [id]
+show <id>
+help
+undo
+redo
+dir
+
+New drawing (init creates an empty canvas):
+  init 800 600
+  create circle c1 100 100 20 red
+  save preview.svg
+
+Edit an existing drawing:
+  read preview.svg
+  tree
+  delete c1
+  save
+
+Opening an SVG in VS Code does not load it into this CLI.
+After restarting, use read <file.svg> to continue editing.
+Save changes before refreshing the SVG preview.
+save without a path uses the read path, or the first successful save path after init.
+Saving another copy does not change that default path.
+Successful init/read/save or canvas resize blocks undo/redo until the next edit.
+canvas 800x600 created
+rect#r created
+rect#r deleted
+[DIR]  folder
+[FILE]  .hidden
+[FILE]  file.txt
+rect#r created
+rect#r  parent=svg
+  x=1 y=2 width=3 height=4

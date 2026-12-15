@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp,mkdir,writeFile,readFile,rm,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve,sep,basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const project=fileURLToPath(new URL('..',import.meta.url));
+const run=(main:string,cwd:string,input:string,args:string[]=[])=>{
+  const result=spawnSync(process.execPath,['--import',import.meta.resolve('tsx'),main,...args],{cwd,input,encoding:'utf8',timeout:20000});
+  assert.ifError(result.error);assert.equal(result.status,0,result.stderr);return {stdout:result.stdout,stderr:result.stderr};
+};
+test('code and configuration assemblies produce byte-identical dir output in a fixed directory',async()=>{
+  const directory=await mkdtemp(join(tmpdir(),'svg-assembly-'));
+  try {
+    await mkdir(join(directory,'folder'));await writeFile(join(directory,'.hidden'),'x');await writeFile(join(directory,'file.txt'),'x');
+    const main=join(project,'src/main.ts'),input='dir\nhelp\ninit\ncreate rect r 1 2 3 4\nundo\ndir\nredo\nshow r\n';
+    const code=run(main,directory,input),config=run(main,directory,input,['--config',join(project,'plugins.config.json')]);
+    assert.deepEqual(config,code);
+    assert.match(code.stdout,/\[DIR\]  folder\r?\n\[FILE\]  .hidden\r?\n\[FILE\]  file.txt/);
+    assert.equal(code.stderr,'');
+    const disabled=run(main,directory,'dir\nhelp\n',['--config',join(project,'plugins.disabled.json')]);
+    assert.equal(disabled.stderr.trim(),'error: unknown command: dir');assert.doesNotMatch(disabled.stdout,/^dir$/m);
+  } finally {
+    assert.ok(resolve(directory).startsWith(resolve(tmpdir())+sep) && basename(directory).startsWith('svg-assembly-'));
+    await rm(directory,{recursive:true,force:true});
+  }
+});
+test('no-extension Phase 2 output matches the actual committed Phase 1 baseline byte for byte',async()=>{
+  const directory=await mkdtemp(join(tmpdir(),'svg-baseline-'));
+  const git=(args:string[])=>{
+    const result=spawnSync('git',['-c','safe.directory='+project,...args],{cwd:project,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);return result.stdout;
+  };
+  const baseline='1ba8f9243564bd01e01fda31926e74530febee3a';
+  try {
+    const checkout=join(directory,'baseline'),working=join(directory,'working');
+    await mkdir(checkout);await mkdir(working);
+    const paths=git(['ls-tree','-r','--name-only',baseline]).trim().split('\n').filter(path=>path.startsWith('src/') || path==='package.json');
+    for(const path of paths) {
+      await mkdir(join(checkout,basename(path)==='package.json'?'':path.slice(0,path.lastIndexOf('/'))),{recursive:true});
+      await writeFile(join(checkout,path),git(['show',baseline+':'+path]));
+    }
+    await symlink(join(project,'node_modules'),join(checkout,'node_modules'),'junction');
+    const input='help\n'+await readFile(join(project,'examples/round2.commands'),'utf8');
+    const before=run(join(checkout,'src/main.ts'),working,input);
+    const after=run(join(project,'src/main.ts'),working,input,['--config',join(project,'plugins.disabled.json')]);
+    assert.deepEqual(after,before);
+  } finally {
+    assert.ok(resolve(directory).startsWith(resolve(tmpdir())+sep) && basename(directory).startsWith('svg-baseline-'));
+    await rm(directory,{recursive:true,force:true});
+  }
+});

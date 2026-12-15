@@ -1,0 +1,13 @@
+{
+  "code": "46191ba7f51f2f51cf5ae2f8484a84963e43925c",
+  "config": "fbb97f049e32d6b6a003b82d66da2469901b3e33",
+  "stdoutSha256": "13cf06d35d62fe6f9e837d191c001857b329ebfb8b228a2db3395de9513556c5",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "identical": true,
+  "fixture": [
+    "folder/",
+    ".hidden",
+    "file.txt"
+  ],
+  "input": "dir\nhelp\ninit\ncreate rect r 1 2 3 4\nundo\ndir\nredo\nshow r\n"
+}

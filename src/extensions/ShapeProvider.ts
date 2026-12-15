@@ -7,6 +7,7 @@ export interface ShapeRecord {
 }
 export interface ShapeProvider {
   readonly type: string;
+  readonly syntax?: string;
   create(id: string, args: readonly string[]): Shape;
   read(record: ShapeRecord, children: readonly Shape[]): Shape;
 }
