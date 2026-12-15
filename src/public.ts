@@ -1,0 +1,12 @@
+export { Shape } from './domain/shapes/Shape.js';
+export { Group } from './domain/shapes/Group.js';
+export { SvgDocument } from './domain/SvgDocument.js';
+export { EditorError } from './domain/EditorError.js';
+export type { ShapeProvider,ShapeRecord } from './extensions/ShapeProvider.js';
+export type { Command } from './extensions/Command.js';
+export type { Command as EditCommand } from './application/commands/Command.js';
+export type { AttributeHandler } from './extensions/AttributeHandler.js';
+export type { TreeDecorator,TreeContext,EditorEvent } from './extensions/TreeDecorator.js';
+export type { Plugin,PluginContext,PluginManifest } from './extensions/Plugin.js';
+export type { ExecutionContext } from './extensions/ExecutionContext.js';
+export type { DirectoryReader,DirectoryEntry } from './extensions/DirectoryReader.js';

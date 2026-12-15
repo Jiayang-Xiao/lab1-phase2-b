@@ -1,0 +1,12 @@
+import type { Shape } from '../domain/shapes/Shape.js';
+export interface ShapeRecord {
+  readonly id: string;
+  readonly tag: string;
+  readonly attributes: Readonly<Record<string, string>>;
+  readonly text?: string;
+}
+export interface ShapeProvider {
+  readonly type: string;
+  create(id: string, args: readonly string[]): Shape;
+  read(record: ShapeRecord, children: readonly Shape[]): Shape;
+}

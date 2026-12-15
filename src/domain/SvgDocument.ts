@@ -41,11 +41,20 @@ export class SvgDocument {
     if (id === this.root.id || this.all().some(shape => shape.id === id)) throw new EditorError(`id already exists: ${id}`);
   }
   add(shape: Shape, parentId?: string): void {
-    this.assertAvailable(shape.id);
+    const pending: Shape[] = [shape];
+    const ids = new Set<string>();
+    while (pending.length) {
+      const item = pending.pop()!;
+      this.assertAvailable(item.id);
+      if (ids.has(item.id)) throw new EditorError(`id already exists: ${item.id}`);
+      ids.add(item.id);
+      pending.push(...item.children);
+    }
+    shape.validate();
     this.container(parentId).append(shape);
   }
   delete(id: string): void { const shape = this.find(id); shape.parent!.remove(shape); }
-  group(id: string, ids: readonly string[]): void {
+  group(id: string, ids: readonly string[], group:Shape = new Group(id)): void {
     this.assertAvailable(id);
     if (!ids.length || new Set(ids).size !== ids.length) throw new EditorError('group requires distinct shape ids');
     const selected = ids.map(item => this.find(item));
@@ -58,12 +67,12 @@ export class SvgDocument {
     const ordered = this.all().filter(shape => selected.includes(shape));
     const parent = ordered[0]!.parent!;
     const index = parent.children.indexOf(ordered[0]!);
-    const group = new Group(id);
     ordered.forEach(shape => group.append(shape));
     parent.insert(index, group);
   }
   ungroup(id: string): void {
     const group = this.container(id);
+    group.assertUngroup();
     const parent = group.parent!;
     if (parent === this.root) throw new EditorError(`cannot ungroup top-level container: ${id}`);
     const index = parent.children.indexOf(group);
@@ -82,5 +91,18 @@ export class SvgDocument {
     const copy = new SvgDocument(this.width, this.height);
     copy.root = this.root.clone();
     return copy;
+  }
+  validate(): void {
+    const ids = new Set<string>();
+    for (const shape of this.all()) {
+      if (ids.has(shape.id)) throw new EditorError(`id already exists: ${shape.id}`);
+      ids.add(shape.id);
+      shape.validate();
+    }
+  }
+  contentKey(): string {
+    return JSON.stringify([this.width, this.height, this.all().map(shape => [
+      shape.id, shape.kind, shape.getSerializationAttributes(), shape.textContent, shape.parent?.id,
+    ])]);
   }
 }

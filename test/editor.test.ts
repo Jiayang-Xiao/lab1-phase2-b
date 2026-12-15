@@ -1,3 +1,4 @@
+import { createFactory, createHost } from '../src/host/bootstrap.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
@@ -9,10 +10,10 @@ import { SvgCodec } from '../src/infrastructure/SvgCodec.js';
 import { FileDocumentStore } from '../src/infrastructure/FileDocumentStore.js';
 import { Tokenizer } from '../src/cli/Tokenizer.js';
 
-const setup = () => {
-  const factory = new ShapeFactory();
+const setup = async () => {
+  const factory = await createFactory();
   const codec = new SvgCodec(factory);
-  const editor = new Editor(new FileDocumentStore(codec), factory);
+  const editor = (await createHost()).editor;
   const tokenizer = new Tokenizer();
   return { codec, run: (line: string) => editor.execute(tokenizer.parse(line)) };
 };
@@ -28,7 +29,7 @@ test('tokenizer preserves colors, quoted whitespace, escaped quotes and empty te
 });
 
 test('all six shapes, nested composite movement and geometric scaling', async () => {
-  const { run } = setup();
+  const { run } = await setup();
   await run('init');
   await run('create g scene');
   await run('create rect r 10 20 30 40 red in scene');
@@ -47,7 +48,7 @@ test('all six shapes, nested composite movement and geometric scaling', async ()
 });
 
 test('group is one undo unit; display and failed edits preserve redo', async () => {
-  const { run } = setup();
+  const { run } = await setup();
   await run('init');
   await run('create rect a 0 0 10 10');
   await run('create circle b 0 0 2');
@@ -66,7 +67,7 @@ test('group is one undo unit; display and failed edits preserve redo', async () 
 });
 
 test('cycles, ancestor selections and invalid attributes leave state unchanged', async () => {
-  const { run } = setup();
+  const { run } = await setup();
   await run('init');
   await run('create g outer');
   await run('create g inner in outer');
@@ -84,7 +85,7 @@ test('cycles, ancestor selections and invalid attributes leave state unchanged',
 });
 
 test('nested ungroup and delete restore exact order and parentage', async () => {
-  const { run } = setup();
+  const { run } = await setup();
   await run('init');
   await run('create g outer');
   await run('create g inner in outer');
@@ -104,7 +105,7 @@ test('nested ungroup and delete restore exact order and parentage', async () => 
 });
 
 test('front/back, addto and subtree deletion maintain sibling order', async () => {
-  const { run } = setup();
+  const { run } = await setup();
   await run('init');
   await run('create g g');
   await run('create rect a 0 0 1 1');
@@ -119,8 +120,8 @@ test('front/back, addto and subtree deletion maintain sibling order', async () =
   assert.equal(await run('tree'), 'svg (800x600)');
 });
 
-test('SVG round trip preserves text, styles, structure and collision-free generated IDs', () => {
-  const { codec } = setup();
+test('SVG round trip preserves text, styles, structure and collision-free generated IDs', async () => {
+  const { codec } = await setup();
   const source = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><g id="g"><rect x="1" y="2" width="3" height="4"/><text id="t" x="1" y="2">  A &amp; &lt;B&gt; 中文  </text></g><rect id="rect1"/></svg>';
   const { document, warnings } = codec.decode(source);
   assert.deepEqual(warnings, ['warning: assigned id rect2 to unnamed <rect>']);
@@ -137,7 +138,7 @@ test('SVG round trip preserves text, styles, structure and collision-free genera
 test('document commands block history; failed IO and canvas queries preserve it', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'svg-editor-'));
   try {
-    const { run } = setup();
+    const { run } = await setup();
     await assert.rejects(run('tree'), /no document/);
     await run('init 400 300');
     await assert.rejects(run('undo'), /undo not allowed after io command/);

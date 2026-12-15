@@ -25,6 +25,7 @@ export class Group extends Shape {
     shape.attachTo(this);
   }
   override remove(shape: Shape): void {
+    this.assertChildRemoval(shape);
     const index = this.items.indexOf(shape);
     if (index < 0) throw new EditorError(`no such child: ${shape.id}`);
     this.items.splice(index, 1);

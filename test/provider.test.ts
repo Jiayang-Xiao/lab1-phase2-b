@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHost,createFactory} from '../src/host/bootstrap.js';
+import {SvgCodec} from '../src/infrastructure/SvgCodec.js';
+import {Tokenizer} from '../src/cli/Tokenizer.js';
+import type {ShapeProvider,PluginContext} from '../src/public.js';
+import {ProbeGroup} from './fixtures/ProbeGroup.js';
+
+test('composite test provider uses only public contracts: create/read/serialize/clone/guards and whole-subtree IDs',async()=>{
+  const host=await createHost(),run=(s:string)=>host.editor.execute(new Tokenizer().parse(s));
+  const plugin=new class {
+    activate(context:PluginContext):void {
+      const provider:ShapeProvider={
+        type:'probe',
+        create:(id,args)=>{
+          assert.equal(args.length,0);
+          const group=new ProbeGroup(id);
+          group.append(context.createShape('rect',id+'-part',['1','2','3','4']));
+          return group;
+        },
+        read:(record,children)=>{const group=new ProbeGroup(record.id);children.forEach(child=>group.append(child));group.validate();return group;},
+      };
+      context.registerShape('probe',provider);
+    }
+  };
+  await host.registry.activate(plugin,{name:'probe-test',contributes:{shapes:['probe']}});
+  await run('init');await run('create g scene');await run('create rect p-part 0 0 1 1');
+  const before=await run('tree');
+  await assert.rejects(run('create probe p in scene'),/id already exists: p-part/);assert.equal(await run('tree'),before);
+  await run('delete p-part');await run('create probe p in scene');const initial=await run('tree');
+  await run('move p 10 0');await run('undo');assert.equal(await run('tree'),initial);
+  await run('redo');const moved=await run('tree');
+  await assert.rejects(run('delete p-part'),/required child/);
+  await assert.rejects(run('addto scene p-part'),/required child/);
+  await assert.rejects(run('ungroup p'),/cannot ungroup composite/);assert.equal(await run('tree'),moved);
+  const codec=new SvgCodec(host.factory),xml=codec.encode(host.editor.document());
+  assert.match(xml,/data-kind="probe"/);
+  const loaded=codec.decode(xml).document;assert.equal(loaded.find('p').kind,'probe');
+  const fallback=new SvgCodec(await createFactory()).decode(xml).document;
+  assert.equal(fallback.find('p').kind,'g');assert.ok(fallback.find('p-part'));
+  assert.throws(()=>codec.decode('<svg><g id="p" data-kind="probe"/></svg>'),/incomplete probe/);
+  assert.throws(()=>codec.decode('<svg><g id="p" data-kind="probe"><rect id="p-part"/><rect id="p-part"/></g></svg>'),/id already exists/);
+});

@@ -14,6 +14,11 @@ export abstract class Shape {
   abstract move(dx: number, dy: number): void;
   abstract scale(factor: number): void;
   abstract clone(): Shape;
+  get kind(): string { return this.type; }
+  getSerializationAttributes(): Readonly<Record<string,string>> { return this.getAttributes(); }
+  validate(): void { this.children.forEach(child => child.validate()); }
+  assertChildRemoval(_child: Shape): void {}
+  assertUngroup(): void {}
 
   get parent(): Shape | null { return this.owner; }
   get children(): readonly Shape[] { return []; }

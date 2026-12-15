@@ -41,7 +41,8 @@ export class SvgCodec {
     this.reserveIds(nodes, used);
     const warnings: string[] = [];
     const counters = new Map<string, number>();
-    const visit = (entries: XmlNode[], parent?: string): void => {
+    const build = (entries: XmlNode[]): Shape[] => {
+      const result: Shape[] = [];
       for (const node of entries) {
         const tag = this.tag(node);
         if (!tag) {
@@ -52,28 +53,18 @@ export class SvgCodec {
         let id = attributes.id;
         if (!id) {
           let next = counters.get(tag) ?? 0;
-          do { id = `${tag}${++next}`; } while (used.has(id));
-          counters.set(tag, next);
-          used.add(id);
-          warnings.push(`warning: assigned id ${id} to unnamed <${tag}>`);
+          do { id = tag + ++next; } while (used.has(id));
+          counters.set(tag, next); used.add(id);
+          warnings.push('warning: assigned id ' + id + ' to unnamed <' + tag + '>');
         }
-        const shape = this.factory.empty(tag, id);
-        for (const [key, value] of Object.entries(attributes)) {
-          if (key !== 'id') shape.set(key, value);
-        }
-        document.add(shape, parent);
-        const children = node[tag] as XmlNode[];
-        if (shape.textContent !== undefined) {
-          if (children.some(child => this.tag(child))) throw new EditorError('nested text markup is not supported');
-          shape.set('text', children.map(child => String(child['#text'] ?? '')).join(''));
-        } else if (shape.isContainer) {
-          visit(children, id);
-        } else if (children.some(child => this.tag(child) || String(child['#text'] ?? '').trim())) {
-          throw new EditorError(`unexpected children in <${tag}>`);
-        }
+        const entries = node[tag] as XmlNode[];
+        const children = build(entries.filter(entry => this.tag(entry)));
+        const text = entries.map(entry => String(entry['#text'] ?? '')).join('');
+        result.push(this.factory.read({id, tag, attributes, text}, children));
       }
+      return result;
     };
-    visit(nodes);
+    build(nodes).forEach(shape => document.add(shape));
     return { document, warnings };
   }
 
@@ -82,7 +73,7 @@ export class SvgCodec {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${document.width}" height="${document.height}" viewBox="0 0 ${document.width} ${document.height}">\n${body}\n</svg>\n`;
   }
   private element(shape: Shape, indent: string): string {
-    const attrs = Object.entries({ id: shape.id, ...shape.getAttributes() })
+    const attrs = Object.entries({ id: shape.id, ...shape.getSerializationAttributes() })
       .map(([key, value]) => `${key}="${this.escape(value)}"`).join(' ');
     if (shape.textContent !== undefined) return `${indent}<${shape.type} ${attrs}>${this.escape(shape.textContent)}</${shape.type}>`;
     if (!shape.children.length) return `${indent}<${shape.type} ${attrs}/>`;

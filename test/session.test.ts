@@ -1,3 +1,4 @@
+import { createFactory, createHost } from '../src/host/bootstrap.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtemp, readFile, readdir, rmdir, unlink, writeFile } from 'node:fs/promises';
@@ -9,9 +10,9 @@ import { SvgCodec } from '../src/infrastructure/SvgCodec.js';
 import { FileDocumentStore } from '../src/infrastructure/FileDocumentStore.js';
 import { Tokenizer } from '../src/cli/Tokenizer.js';
 
-const setup = () => {
-  const factory = new ShapeFactory();
-  const editor = new Editor(new FileDocumentStore(new SvgCodec(factory)), factory);
+const setup = async () => {
+  const factory = await createFactory();
+  const editor = (await createHost()).editor;
   const tokenizer = new Tokenizer();
   return (line: string) => editor.execute(tokenizer.parse(line));
 };
@@ -27,7 +28,7 @@ const withDirectory = async (action: (directory: string) => Promise<void>) => {
 };
 
 test('new sessions have no document; help explains loading; init starts an empty canvas', async () => {
-  const run = setup();
+  const run = await setup();
   for (const command of ['tree', 'delete c1', 'save']) {
     await assert.rejects(run(command), /no document\. use 'init' or 'read' first/);
   }
@@ -46,11 +47,11 @@ test('new sessions have no document; help explains loading; init starts an empty
 test('a restarted editor must read the saved SVG before deleting its circle', async () => {
   await withDirectory(async directory => {
     const path = join(directory, 'drawing.svg');
-    const first = setup();
+    const first = await setup();
     await first('init');
     await first('create circle c1 20 20 10 red');
     await first(`save "${path}"`);
-    const restarted = setup();
+    const restarted = await setup();
     await assert.rejects(restarted('delete c1'), /no document/);
     await restarted(`read "${path}"`);
     await restarted('delete c1');
@@ -66,7 +67,7 @@ test('save without a path keeps the read path after saving another copy', async 
   await withDirectory(async directory => {
     const original = join(directory, 'a.svg'), copy = join(directory, 'b.svg');
     await writeFile(original, '<svg width="800" height="600"><circle id="c1" cx="20" cy="20" r="10"/></svg>');
-    const run = setup();
+    const run = await setup();
     await run(`read "${original}"`);
     await run(`save "${copy}"`);
     const copyBefore = await readFile(copy, 'utf8');
@@ -88,7 +89,7 @@ test('save without a path keeps the read path after saving another copy', async 
 test('new documents use their first successful save path until init resets it', async () => {
   await withDirectory(async directory => {
     const original = join(directory, 'first.svg'), copy = join(directory, 'copy.svg');
-    const run = setup();
+    const run = await setup();
     await run('init');
     await run('create circle c1 20 20 10');
     await assert.rejects(run('save'), /no file path/);
@@ -111,7 +112,7 @@ test('failed saves preserve the default path, document and undo/redo history', a
     const original = join(directory, 'original.svg');
     const invalid = join(directory, 'missing', 'copy.svg');
     await writeFile(original, '<svg><circle id="c1" cx="20" cy="20" r="10"/></svg>');
-    const run = setup();
+    const run = await setup();
     await run(`read "${original}"`);
     const diskBefore = await readFile(original, 'utf8');
     await run('move c1 10 0');
@@ -133,7 +134,7 @@ test('failed saves preserve the default path, document and undo/redo history', a
 
 test('a failed first save does not establish a path or block editing history', async () => {
   await withDirectory(async directory => {
-    const run = setup();
+    const run = await setup();
     await run('init');
     await run('create circle c1 20 20 10');
     await assert.rejects(run(`save "${join(directory, 'missing', 'first.svg')}"`), /cannot write file/);

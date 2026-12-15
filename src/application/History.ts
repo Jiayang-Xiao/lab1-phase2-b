@@ -9,11 +9,18 @@ export class History {
   private readonly future: HistoryEntry[] = [];
   private blocked = false;
   constructor(private readonly session: EditorSession) {}
+  checkpoint() { return {past:[...this.past],future:[...this.future],blocked:this.blocked}; }
+  rollback(checkpoint:ReturnType<History['checkpoint']>):void {
+    this.past.splice(0,this.past.length,...checkpoint.past);
+    this.future.splice(0,this.future.length,...checkpoint.future);
+    this.blocked=checkpoint.blocked;
+  }
 
   execute(command: Command): string {
     const before = this.session.document();
     const draft = before.clone();
     const result = command.execute(draft);
+    draft.validate();
     const undoFeedback = command.undoMessage(before);
     this.past.push(new HistoryEntry(before, draft, undoFeedback, result));
     this.future.length = 0;

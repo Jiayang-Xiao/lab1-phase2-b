@@ -1,3 +1,4 @@
+import { createFactory, createHost } from '../src/host/bootstrap.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Editor } from '../src/application/Editor.js';
@@ -6,15 +7,15 @@ import { SvgCodec } from '../src/infrastructure/SvgCodec.js';
 import { FileDocumentStore } from '../src/infrastructure/FileDocumentStore.js';
 import { Tokenizer } from '../src/cli/Tokenizer.js';
 
-const setup = () => {
-  const factory = new ShapeFactory();
-  const editor = new Editor(new FileDocumentStore(new SvgCodec(factory)), factory);
+const setup = async () => {
+  const factory = await createFactory();
+  const editor = (await createHost()).editor;
   const tokenizer = new Tokenizer();
   return (line: string) => editor.execute(tokenizer.parse(line));
 };
 
 test('show and tree follow the assignment format for geometry, text and styles', async () => {
-  const run = setup();
+  const run = await setup();
   await run('init 400 300');
   await run('create g scene');
   await run('create rect r 1 2 3 4 blue in scene');
@@ -35,7 +36,7 @@ test('show and tree follow the assignment format for geometry, text and styles',
 });
 
 test('move, undo, redo and delete feedback identify the restored target', async () => {
-  const run = setup();
+  const run = await setup();
   await run('init');
   await run('create g scene');
   await run('create circle c1 100 100 20 red in scene');
@@ -65,7 +66,7 @@ const shapeCases: Array<[string, string, string[]]> = [
 ];
 for (const [type, params, geometry] of shapeCases) {
   test(`${type}: every whitelisted attribute supports set, undo and redo`, async () => {
-    const run = setup();
+    const run = await setup();
     await run('init');
     await run(`create ${type} item ${params}`);
     for (const attr of [...geometry, 'fill', 'stroke', 'stroke-width']) {
@@ -92,7 +93,7 @@ for (const operation of [
   'addto target a', 'front a', 'back b',
 ]) {
   test(`${operation}: history restores geometry, parents and sibling positions`, async () => {
-    const run = setup();
+    const run = await setup();
     await run('init');
     await run('create g scene');
     await run('create rect a 1 2 3 4 in scene');
@@ -114,9 +115,9 @@ for (const operation of [
 }
 
 test('floating coordinates, case-sensitive IDs and omitted paint survive serialization', async () => {
-  const factory = new ShapeFactory();
+  const factory = await createFactory();
   const codec = new SvgCodec(factory);
-  const run = setup();
+  const run = await setup();
   await run('init');
   await run('create rect R 0.5 -1.5 2.5 3.5');
   await run('create rect r 0 0 1 1');
@@ -129,7 +130,7 @@ test('floating coordinates, case-sensitive IDs and omitted paint survive seriali
 });
 
 test('overflow halfway through a nested edit leaves the document and history intact', async () => {
-  const run = setup();
+  const run = await setup();
   await run('init');
   await run('create g scene');
   await run('create circle small 1 2 3 in scene');
