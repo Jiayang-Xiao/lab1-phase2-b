@@ -122,6 +122,15 @@ node scripts/verify-assemblies.mjs --code 46191ba --config fbb97f0
 
 ## 8. 验证与未完成项
 
+### 实际检查与纠正记录
+
+- 初步上下文只有注册方法，不足以让复合 Provider 通过公开接口创建默认矩形/文字；补充 createShape 服务，并用 ProbeGroup 替身验证，避免要求 B 导入内部类。
+- 初版 handles 纯查询检查只比较属性，无法发现文本或子树变化；改为包含文本和子树的指纹，新增变更 text 的违约测试。
+- 插件可能在 context.edit 成功后再抛错；增加外层命令检查点和延迟成功事件，确保该异常也恢复文档和 redo。
+- 工程 dir 测试包含宿主集成，不能单独代表插件独立测试；增加包内 3 项最小上下文用例，并为构建/指标排除 .test.ts。
+
+### 验证结果
+
 独立插件入口另行验证：npm run test:dir（等价 npm --prefix plugins/command-dir test）3/3 通过，仅依赖 DirCommand/DirPlugin、公开接口和最小上下文替身，不启动宿主或依赖其他插件。这 3 项独立用例与下述 48 项工程用例分别统计。
 
 本次实际结果：48/48 项测试通过，类型检查与构建通过。运行环境 Node.js v24.14.1、npm 11.11.0，原始日志和摘要记录于 docs/evidence/validation.txt 与 validation.json。包含原 35 项测试、加载器故障路径、全类别注册回滚、属性事务、命令运行异常回滚、通用复合图形替身、目录适配器、当前双装配及真实历史基线比较。

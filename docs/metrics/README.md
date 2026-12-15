@@ -9,6 +9,8 @@
 
 已存在 framework/：Phase 1 真实基线 1ba8f92 → 稳定框架提交 9b4a358。A 阶段最终运行源码指标见 member-a/。
 
+member-a/ 的目标哈希在 JSON 中明确记录，指向本轮代码与测试完成的提交；随后只提交报告/指标文件，不改变统计范围内的运行源码。本报告不是全组 p2 的正式最终指标。
+
 ```powershell
 npm run metrics -- --from 1ba8f9243564bd01e01fda31926e74530febee3a --to 9b4a358 --output docs/metrics/framework
 npm run metrics -- --from final --to p2 --output docs/metrics/release
