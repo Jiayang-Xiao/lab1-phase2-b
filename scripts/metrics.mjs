@@ -30,7 +30,7 @@ function category(path) {
 function collect(ref) {
   const revision=git('rev-parse',ref).trim();
   const files=git('ls-tree','-r','--name-only',ref).trim().split('\n')
-    .filter(path=>/^(src|plugins)\//.test(path)&&/\.(ts|js|mjs)$/.test(path)&&!path.endsWith('.d.ts'));
+    .filter(path=>/^(src|plugins)\//.test(path)&&/\.(ts|js|mjs)$/.test(path)&&!path.endsWith('.d.ts')&&!/\.test\.[cm]?[jt]s$/.test(path));
   const rows=files.map(path=>{
     const text=git('show',ref+':'+path),symbols=[...text.matchAll(/export\s+(?:abstract\s+)?(?:class|interface|function)\s+(\w+)/g)].map(match=>match[1]);
     return {path,category:category(path),responsibility:symbols.length?'Exports '+symbols.join(', '):'Module entry or assembly',lines:text.trimEnd()?text.trimEnd().split('\n').length:0,complexity:complexity(text,path)};

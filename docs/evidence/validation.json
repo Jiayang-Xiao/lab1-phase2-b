@@ -17,6 +17,13 @@
     {
       "command": "npm run build",
       "exitCode": 0
+    },
+    {
+      "command": "npm run test:dir",
+      "exitCode": 0,
+      "tests": 3,
+      "passed": 3,
+      "scope": "isolated plugin package only"
     }
   ],
   "scope": "Member A only; final and p2 tags not created; production B plugins pending."

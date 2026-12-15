@@ -7,3 +7,5 @@ DirCommand 是适配器模式的 Client；DirectoryReader 是 Target；NodeDirec
 
 dir 是无需文档的 query。它只能获得克隆文档，不能调用 edit；读取失败转换为 cannot read directory: path。默认排序比本地化排序可复现，但非自然数排序。
 测试：test/dir.test.ts 的替身/真实适配器；test/assembly.test.ts 的相同目录双装配；scripts/verify-assemblies.mjs 的独立 Git 提交双装配对比。
+
+插件包还提供自己的 npm test 入口（从根目录 npm run test:dir），只运行包内 3 项最小上下文测试，不初始化宿主或其他插件。工程构建和历史指标排除该 .test.ts 文件。

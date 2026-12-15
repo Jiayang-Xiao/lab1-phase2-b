@@ -1,1 +1,13 @@
-{"name":"@svgframe/plugin-command-dir","type":"module","main":"./activate.ts","contributes":{"commands":["dir"]}}
+{
+  "name": "@svgframe/plugin-command-dir",
+  "type": "module",
+  "main": "./activate.ts",
+  "contributes": {
+    "commands": [
+      "dir"
+    ]
+  },
+  "scripts": {
+    "test": "tsx --test DirCommand.test.ts"
+  }
+}

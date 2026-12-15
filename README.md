@@ -18,6 +18,7 @@ npm run cli -- --config plugins.disabled.json
 ```powershell
 npm run typecheck
 npm test
+npm run test:dir
 npm run build
 node dist/src/main.js
 node dist/src/main.js --config dist/plugins.config.json

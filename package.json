@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "metrics": "node scripts/metrics.mjs"
+    "metrics": "node scripts/metrics.mjs",
+    "test:dir": "npm --prefix plugins/command-dir test"
   },
   "dependencies": {
     "fast-xml-parser": "^5.0.0"
