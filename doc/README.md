@@ -88,10 +88,10 @@ package "CLI core" {
 
 | 接口与职责 | 具体调用位置 | 实现和注册名 | 缺省或禁用 | 违约时的行为 |
 |---|---|---|---|---|
-| `ShapeProvider` 创建完整子树并读回 | `application/ShapeFactory.ts` 的 `create/read`，`ExtensionRegistry.ts` 的 `createShape`，`infrastructure/SvgCodec.ts` 的 `decode` | `BuiltinProvider` 六个实例对应 rect、circle、ellipse、line、text、g。`BoxProvider` 提供 box | 默认六种保持可用。未装 box 时创建报 `unknown shape type`，读入带标记的 g 退回普通组 | 类型、create/read、syntax 校验失败则拒绝注册。可选的 validateContent 在解析子标签前检查内容。读回的 id、标签、类型不符或结构非法则拒绝操作 |
-| `Command` 命令名、语法、文档要求、执行策略 | `application/Editor.ts` 的 `execute/help` 查询 `ExtensionRegistry.getCommand/commandList` | `BuiltinCommandsPlugin` 注册原命令，`StatsCommand` 对应 stats，`DirCommand` 对应 dir | 未注册时从 help 消失，执行报 `unknown command: <name>` | 元数据不合法拒绝注册。返回值必须是字符串。编辑失败恢复历史检查点 |
+| `ShapeProvider` 创建完整子树并读回 | `application/ShapeFactory.ts` 的 `create/read`，`ExtensionRegistry.ts` 的 `createShape`，`infrastructure/SvgCodec.ts` 的 `decode` | `BuiltinProvider` 六个实例对应 rect、circle、ellipse、line、text、g。`BoxProvider` 提供 box | 默认六种保持可用。未装 box 时创建报 `unknown shape type`，读入带标记的 g 退回普通组 | 类型、create/read、syntax 和可选验证方法校验失败则拒绝注册。可选的 validateContent 在解析子标签前检查内容。读回的 id、标签、类型不符或结构非法则拒绝操作 |
+| `Command` 命令名、语法、文档要求、执行策略 | `application/Editor.ts` 的 `execute/help` 查询 `ExtensionRegistry.getCommand/commandList` | `BuiltinCommandsPlugin` 注册原命令，`StatsCommand` 对应 stats，`DirCommand` 对应 dir | 未注册时从 help 消失，执行报 `unknown command: <name>` | 元数据不合法拒绝注册。返回值必须是字符串。编辑、历史和文档命令失败恢复会话与历史。每条命令只暂存一个保存目标 |
 | `AttributeHandler` 为已有 set 提供领域语义 | `host/BuiltinCommandsPlugin.ts` 的 `activate` 注入回调。`application/commands/SetCommand.ts` 的 `execute/undoMessage` 调用 `ExtensionRegistry.applyAttribute/attributeValue` | `BoxAttribute` 两个实例，`box-fill` 和 `box-label` | 没有命中使用原图形白名单。普通矩形不能设置 label | 多命中拒绝。查询应为纯布尔判断，处理失败丢弃副本且不回退 |
-| `TreeDecorator` 生成单行标签，可监听成功事件 | `application/TreeFormatter.ts` 的 `tree/children` 调用 `ExtensionRegistry.decorate`。`Editor.ts` 的 `notify/execute` 在成功后触发 `ExtensionRegistry.notify` | `BoxTypeLabel` 注册为 `box-type-label`，`ModifiedStar` 注册为 `modified-star` | 无标签时保持原树输出。空字符串不占空格 | 返回多行或非字符串、抛错均拒绝这次树渲染。事件异常报告 `tree decorator event failed`，已提交编辑保留 |
+| `TreeDecorator` 生成单行标签，可监听成功事件 | `application/TreeFormatter.ts` 的 `tree/children` 使用 `ExtensionRegistry.prepareTree` 生成的逐行函数。`Editor.ts` 的 `notify/execute` 在成功后触发 `ExtensionRegistry.notify` | `BoxTypeLabel` 注册为 `box-type-label`，`ModifiedStar` 注册为 `modified-star` | 无标签时保持原树输出。空字符串不占空格 | 返回多行或非字符串、抛错均拒绝这次树渲染。事件异常报告 `tree decorator event failed`，已提交编辑保留 |
 
 ## 3. 模式与设计取舍
 

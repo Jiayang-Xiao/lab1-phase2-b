@@ -24,6 +24,8 @@
 
 ## 标签组合
 
-`BoxTypeLabel` 只看图形种类。`ModifiedStar` 只看内容差异。`ExtensionRegistry.decorate` 按注册顺序跳过空串、以一个空格拼接，默认先 `(box)` 再 `*`。交换注册顺序得到 `* (box)`。两者都禁用时保持原来的树输出。
+`BoxTypeLabel` 只看图形种类。`ModifiedStar` 只看内容差异。`ExtensionRegistry.prepareTree` 返回的逐行函数按注册顺序跳过空串、以一个空格拼接，默认先 `(box)` 再 `*`。交换注册顺序得到 `* (box)`。两者都禁用时保持原来的树输出。
+
+每次渲染为每个装饰器各准备一次当前文档副本、可选的保存点副本和节点索引。同一装饰器的多行共用上下文，插件应将它视作只读。不同装饰器及不同渲染之间不会共享副本。延迟激活的星号插件按渲染上下文缓存首次比较结果。[复制次数测试](../../test/rendering.test.ts)验证两个装饰器在有 100 个节点的树上只需两次当前文档克隆和两次保存点克隆。
 
 [独立状态测试](../../plugins/tree-modified-star/star.test.ts) 覆盖保存点、撤销重做、重新设回原值、删除、重排、跨组移动、画布尺寸和实例隔离。[联合测试](../../test/tree-plugins.test.ts) 覆盖失败不污染状态、标签次序及单独启用。[回放结果](../transcript/expected/cli-dirty.stdout.txt) 可逐行检查。

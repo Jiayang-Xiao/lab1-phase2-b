@@ -9,7 +9,10 @@ $base = '1ba8f9243564bd01e01fda31926e74530febee3a'
 npm run metrics -- --from $base --to 9b4a358f9d52d97b99ca1724d9eb2eebf73f1799 --output docs/metrics/framework
 npm run metrics -- --from $base --to ef2f4cc93ff8c73ef5c291284441703aa93f4fbe --output docs/metrics/member-a
 npm run metrics -- --from $base --to 288a9c8 --output docs/metrics/member-b
+npm run metrics -- --from $base --to 9dc6a59 --output docs/metrics/framework-review
 ```
+
+本分支另有[框架候选文件清单](framework-review/files.md)和[候选增量](framework-review/metrics.json)，包含 B 复核结果与四项拟交由 A 评审的框架修改。比较起点仍为同一个 Phase 1 提交。
 
 ## 分类与计算
 
