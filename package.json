@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
+    "test:shapes": "node --import tsx --test plugins/builtin-shapes/providers.test.ts",
     "metrics": "node scripts/metrics.mjs",
     "test:dir": "npm --prefix plugins/command-dir test"
   },
