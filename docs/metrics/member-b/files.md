@@ -2,7 +2,7 @@
 
 Baseline: 1ba8f9243564bd01e01fda31926e74530febee3a
 
-Target: 288a9c81cf6556f4f681ff397b8c40236a3c6262
+Target: 54027388f4a9ec080bb286e4196bdcc8cbf0b30b
 
 | File | Category | Responsibility | Lines | Cyclomatic |
 |---|---|---|---:|---:|
@@ -35,7 +35,7 @@ Target: 288a9c81cf6556f4f681ff397b8c40236a3c6262
 | src/application/EditorSession.ts | kernel | 维护活动文档和默认保存路径 | 20 | 6 |
 | src/application/History.ts | kernel | 管理编辑草稿、撤销和重做栈及历史阻断点 | 56 | 11 |
 | src/application/HistoryEntry.ts | kernel | 保存一项编辑的前后快照与双向反馈 | 11 | 1 |
-| src/application/ShapeFactory.ts | kernel | 集中处理图形创建和读入构造 | 23 | 11 |
+| src/application/ShapeFactory.ts | kernel | 集中处理图形创建和读入构造 | 26 | 11 |
 | src/application/TreeFormatter.ts | kernel | 排列整树、子树和单节点的文字输出 | 36 | 11 |
 | src/application/commands/AddToCommand.ts | plugin | 把图形移入指定容器并记录原位置反馈 | 17 | 4 |
 | src/application/commands/Command.ts | plugin | 定义一次编辑和对应撤销反馈的协议 | 6 | 0 |
@@ -59,9 +59,9 @@ Target: 288a9c81cf6556f4f681ff397b8c40236a3c6262
 | src/extensions/Command.ts | kernel | 声明命令名称、帮助语法、文档前提和执行策略 | 8 | 0 |
 | src/extensions/DirectoryReader.ts | kernel | 隔离目录条目读取接口与具体文件系统 | 8 | 0 |
 | src/extensions/ExecutionContext.ts | kernel | 限定命令执行时可用的查询、编辑和会话操作 | 15 | 0 |
-| src/extensions/ExtensionRegistry.ts | kernel | 暂存并核对注册项，分发命令、图形、属性和树标签 | 125 | 83 |
+| src/extensions/ExtensionRegistry.ts | kernel | 暂存并核对注册项，分发命令、图形、属性和树标签 | 126 | 84 |
 | src/extensions/Plugin.ts | kernel | 声明激活入口、贡献清单和注册上下文 | 24 | 0 |
-| src/extensions/ShapeProvider.ts | kernel | 约定图形构造与 SVG 记录读入协议 | 15 | 0 |
+| src/extensions/ShapeProvider.ts | kernel | 约定图形构造与 SVG 记录读入协议 | 16 | 0 |
 | src/extensions/TreeDecorator.ts | kernel | 约定树行标签、渲染上下文和成功事件回调 | 15 | 0 |
 | src/host/BuiltinCommand.ts | assembly | 把内置操作和命令元数据封装为注册项 | 7 | 2 |
 | src/host/BuiltinCommandsPlugin.ts | assembly | 注册基础命令并注入编辑构造和属性分发逻辑 | 50 | 24 |
