@@ -61,6 +61,25 @@ test('no-extension Phase 2 output matches the actual committed Phase 1 baseline 
       assert.deepEqual(after,before);
       assert.deepEqual(await readFile(join(working,output)),svg);
     }
+    // Check actual Phase 1 diagnostics and the document left after every failed read.
+    const inputs = [
+      '<g id="g">DROPPED<rect id="r"/></g>',
+      '<g id="g"><rect id="r"/>tail</g>',
+      '<g id="g"><g id="nested">bad</g></g>',
+      '<g id="g"><![CDATA[not whitespace]]></g>',
+      '<text id="t"><tspan>nested</tspan></text>',
+      '<rect id="r"><unsupported/></rect>',
+      '<g id="g">  \n <!-- ok --> <text id="t"> keep me </text> \t </g>',
+    ];
+    const commands = ['init', 'create g old', 'save before.svg'];
+    for (const [i,body] of inputs.entries()) {
+      await writeFile(join(working, 'edge-' + i + '.svg'), '<svg>' + body + '</svg>');
+      commands.push('read edge-' + i + '.svg', 'tree');
+    }
+    const session = commands.join('\n') + '\n';
+    const reference = run(join(checkout,'src/main.ts'), working, session);
+    const current = run(join(project,'src/main.ts'), working, session, ['--config',join(project,'plugins.disabled.json')]);
+    assert.deepEqual(current, reference);
   } finally {
     assert.ok(resolve(directory).startsWith(resolve(tmpdir())+sep) && basename(directory).startsWith('svg-baseline-'));
     await rm(directory,{recursive:true,force:true});

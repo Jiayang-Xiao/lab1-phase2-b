@@ -53,3 +53,12 @@ test('providers reject invalid geometry and nested leaf elements', () => {
     assert.throws(() => providers.get(tag)!.read({ tag, id: 'leaf', attributes: {} }, [child]), /unexpected children|nested text/);
   }
 });
+
+test('ordinary groups and downgraded groups reject raw text before attaching children', () => {
+  const group = registered().get('g')!;
+  const child = group.create('child', []);
+  const record = { tag: 'g', id: 'parent', attributes: { 'data-kind': 'absent' } };
+  assert.throws(() => group.read({ ...record, text: 'lost' }, [child]), /unexpected text outside text element/);
+  assert.equal(child.parent, null);
+  assert.equal(group.read({ ...record, text: ' \n ' }, [child]).children[0], child);
+});

@@ -14,8 +14,8 @@ export class BuiltinShapesPlugin implements Plugin {
       new BuiltinProvider('circle', Circle),
       new BuiltinProvider('ellipse', Ellipse),
       new BuiltinProvider('line', Line),
-      new BuiltinProvider('text', Text),
-      new BuiltinProvider('g', Group),
+      new BuiltinProvider('text', Text, 'text'),
+      new BuiltinProvider('g', Group, 'elements'),
     ];
     for (const provider of providers) context.registerShape(provider.type, provider);
   }
