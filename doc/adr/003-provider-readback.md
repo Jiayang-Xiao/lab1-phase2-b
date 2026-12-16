@@ -23,6 +23,12 @@ A 提供通用创建、读回和校验入口，B 实现复合图形。2026-12-16
 | 已安装但缺件、部件类型错误或标记落在非 `g` 上 | 给出错误并拒绝整次读入。原文档、保存状态和历史保留 | 无法自动修复损坏文件，避免用户在未察觉时丢失复合语义 |
 | 任意重复 id | `SvgCodec.reserveIds` 在读回前拒绝，不能通过降级解决 | 用户需先消除冲突 |
 
+## 类型和内容边界
+
+`ShapeProvider.type` 是注册名，对应 `Shape.kind`。`Shape.type` 是输出用的 SVG 元素名。树和 `show` 保留元素名，标签补充框的语义。`stats` 的叶子分桶及针对目标的编辑反馈使用逻辑类型。`test/stats.test.ts` 中的 diamond 和 triangle 都保存成 polygon，分别计数。
+
+读回时先确定提供者，再调用可选的 `validateContent(record, hasElements)`，使文本节点能够在解析子标签前拒绝嵌套标记。分组拒绝非空白裸文本。内置叶子不接受 `data-kind`，内置图形不允许通过标记互换标签。未知的非空分组标记按未装插件降级，这一点有意区别于 Phase 1 对未知属性的一律拒绝。提供者读回的物理标签和语义类型还须分别与输入标签和注册名相符。
+
 ## 验证
 
 [独立测试](../../plugins/shape-box/box.test.ts) 检查替身构造、克隆、乱序部件和错误结构。[集成测试](../../test/box.test.ts) 检查全部 id 冲突、结构守卫、移动缩放、保存读回、无插件降级及读入失败后的重做。[原题会话](../transcript/cli-box.txt) 保存的 [SVG](../../docs/evidence/member-b/flowchart-box.svg) 包含八个图形节点。

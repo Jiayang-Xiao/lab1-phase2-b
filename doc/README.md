@@ -48,24 +48,39 @@ package "CLI core" {
   [Editor] --> [ExtensionRegistry]
   [ShapeFactory] --> [ExtensionRegistry]
   [TreeFormatter] --> [ExtensionRegistry]
-  [SetCommand] --> [Attribute callback]
+  [SetCommand] ..> [ExtensionRegistry] : applyAttribute / attributeValue via injected functions
   [ExtensionRegistry] --> [Public contracts]
   [Editor] --> [History]
   [History] --> [SvgDocument]
-  [SvgDocument] --> [Shape / Group]
+  [SvgDocument] --> [Group]
 }
 [main] --> [ExtensionRegistry] : activate
 [PluginLoader] --> [ExtensionRegistry] : activate
 [createHost] --> [ExtensionRegistry] : activate
 [Optional plugin instances] --> [Public contracts]
 [BuiltinShapesPlugin] --> [Public contracts]
-[BuiltinCommandsPlugin] --> [Attribute callback] : inject
+[BuiltinCommandsPlugin] --> [SetCommand] : inject functions
 [BuiltinCommandsPlugin] --> [ExtensionRegistry]
-[Box] --|> [Shape / Group]
+[Box] --|> [Group]
+[Group] --|> [Shape]
+[SvgCodec] --> [ShapeFactory]
+[BoxProvider] --> [PluginContext] : createShape
+[ModifiedStar] ..|> [TreeDecorator]
+[BoxTypeLabel] ..|> [TreeDecorator]
+[StatsCommand] ..|> [Command]
+[DirCommand] ..|> [Command]
 [DirCommand] --> [DirectoryReader]
 [NodeDirectoryReader] ..|> [DirectoryReader]
 @enduml
 ```
+
+### 依赖约束与一致性自查
+
+实线表示直接依赖或继承，虚线表示接口实现或经注入发生的运行时调用。`BuiltinCommandsPlugin.activate` 把两个函数传给 `SetCommand`。后者只知道函数签名，无需引入注册表或任何属性插件。图中的 Public contracts 指 `src/public.ts` 对外导出的契约集合。
+
+- 新的插件只从公开入口导入宿主类型与领域抽象。框体通过 `PluginContext.createShape` 请求子部件，目录命令接收 `DirectoryReader`。具体插件名称只在装配处、清单和实现包中出现。
+- 核对插件的跨目录导入，再检查领域层、应用层、注册表和加载器有无具体可选插件的导入或分支。接入前后的差异还要核对文件名与实际内容，见第 6 节。只靠名称搜索无法证明开闭原则。
+- 能独立扩展的是既有四类行为。引入新的持久化状态、全新的事件源或一种未覆盖的命令策略可能仍需扩展契约。关键字 `locked` 若只来自已有属性，可作为标签规则。可撤销且需保存的锁定行为还涉及序列化、权限与历史，当前没有这种功能。
 
 ## 2. 扩展点清单
 
@@ -73,7 +88,7 @@ package "CLI core" {
 
 | 接口与职责 | 具体调用位置 | 实现和注册名 | 缺省或禁用 | 违约时的行为 |
 |---|---|---|---|---|
-| `ShapeProvider` 创建完整子树并读回 | `application/ShapeFactory.ts` 的 `create/read`，`ExtensionRegistry.ts` 的 `createShape`，`infrastructure/SvgCodec.ts` 的 `decode` | `BuiltinProvider` 六个实例对应 rect、circle、ellipse、line、text、g。`BoxProvider` 提供 box | 默认六种保持可用。未装 box 时创建报 `unknown shape type`，读入带标记的 g 退回普通组 | 类型、create/read、syntax 校验失败则拒绝注册。返回 id 变化、重复 id 或结构校验失败则拒绝操作 |
+| `ShapeProvider` 创建完整子树并读回 | `application/ShapeFactory.ts` 的 `create/read`，`ExtensionRegistry.ts` 的 `createShape`，`infrastructure/SvgCodec.ts` 的 `decode` | `BuiltinProvider` 六个实例对应 rect、circle、ellipse、line、text、g。`BoxProvider` 提供 box | 默认六种保持可用。未装 box 时创建报 `unknown shape type`，读入带标记的 g 退回普通组 | 类型、create/read、syntax 校验失败则拒绝注册。可选的 validateContent 在解析子标签前检查内容。读回的 id、标签、类型不符或结构非法则拒绝操作 |
 | `Command` 命令名、语法、文档要求、执行策略 | `application/Editor.ts` 的 `execute/help` 查询 `ExtensionRegistry.getCommand/commandList` | `BuiltinCommandsPlugin` 注册原命令，`StatsCommand` 对应 stats，`DirCommand` 对应 dir | 未注册时从 help 消失，执行报 `unknown command: <name>` | 元数据不合法拒绝注册。返回值必须是字符串。编辑失败恢复历史检查点 |
 | `AttributeHandler` 为已有 set 提供领域语义 | `host/BuiltinCommandsPlugin.ts` 的 `activate` 注入回调。`application/commands/SetCommand.ts` 的 `execute/undoMessage` 调用 `ExtensionRegistry.applyAttribute/attributeValue` | `BoxAttribute` 两个实例，`box-fill` 和 `box-label` | 没有命中使用原图形白名单。普通矩形不能设置 label | 多命中拒绝。查询应为纯布尔判断，处理失败丢弃副本且不回退 |
 | `TreeDecorator` 生成单行标签，可监听成功事件 | `application/TreeFormatter.ts` 的 `tree/children` 调用 `ExtensionRegistry.decorate`。`Editor.ts` 的 `notify/execute` 在成功后触发 `ExtensionRegistry.notify` | `BoxTypeLabel` 注册为 `box-type-label`，`ModifiedStar` 注册为 `modified-star` | 无标签时保持原树输出。空字符串不占空格 | 返回多行或非字符串、抛错均拒绝这次树渲染。事件异常报告 `tree decorator event failed`，已提交编辑保留 |
@@ -114,6 +129,7 @@ package "CLI core" {
 3. [复合图形读回、降级和结构保护](adr/003-provider-readback.md)
 4. [目录适配器与稳定排序](adr/004-directory-adapter.md)
 5. [未保存状态、祖先传播与标签顺序](adr/005-modified-star.md)
+6. [命令、快照和成功事件的职责](adr/006-command-history.md)
 
 ## 6. 验收、指标和过程
 
@@ -130,6 +146,10 @@ package "CLI core" {
 
 关闭全部可选插件后，`test/assembly.test.ts` 从真实历史导出 Phase 1，比较帮助、两组会话和保存的 SVG。保留原 CLI 的树间距以及显式设置的 `stroke=black`。启用星号时，首次保存前的新节点带星。禁用该插件即可单独观察原题中的 `(box)` 标签。
 
-[指标清单](../docs/metrics/member-b/files.md)和[分类增量](../docs/metrics/member-b/metrics.json)由 [metrics.mjs](../scripts/metrics.mjs) 读取 `1ba8f92` 与 `f004647` 生成。框架引入注册、校验与事务成本，插件区承担图形、命令和显示规则。旧几何基类随插件迁移，分类变化会影响数字。评估扩展成本应同时看每个接入提交的差异。正式 `final` 到 `p2` 数据须在小组确认标签后生成。
+### 质量保证
+
+`npm run typecheck` 覆盖实现和测试。`npm test` 包含插件独立测试、宿主集成和真实 Phase 1 命令行对照。`test/assembly.test.ts` 还比较了分组混入文本、CDATA、嵌套标签、错误标记与合法空白。`test/readback.test.ts` 在读入失败后继续执行重做、撤销和无参数保存，检查会话是否仍指向原文件。`test/stats.test.ts` 用两个共享 SVG 标签的测试插件类型验证统计边界。最后用 `npm run verify:b` 复验不同装配和历史差异并核对[当前验收记录](../docs/evidence/README.md)。
+
+[指标清单](../docs/metrics/member-b/files.md)和[分类增量](../docs/metrics/member-b/metrics.json)由 [metrics.mjs](../scripts/metrics.mjs) 读取 `1ba8f92` 与 `288a9c8` 生成。框架引入注册、校验与事务成本，插件区承担图形、命令和显示规则。旧几何基类随插件迁移，分类变化会影响数字。评估扩展成本应同时看每个接入提交的差异。正式 `final` 到 `p2` 数据须在小组确认标签后生成。
 
 [协作、人工评审、AI 建议纠正和待办](member-b-review.md) · [流程图](../docs/evidence/member-b/flowchart-box.svg) · [交互回放](../docs/evidence/member-b/undo-demo.html)

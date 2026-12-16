@@ -34,7 +34,7 @@
 使用包含全部演示分支的 Git bundle，建议 Node.js 24、npm、Git 和 tar。不要使用浅克隆或只获取一个分支。下面的 `review-b` 是新的独立验收目录。
 
 ```powershell
-git clone -b phase2/member-b ./lab1-member-b-complete.bundle review-b
+git clone -b phase2/member-b ./lab1-member-b-reviewed.bundle review-b
 Set-Location review-b
 npm ci
 npm run typecheck
@@ -45,6 +45,10 @@ git status --short
 ```
 
 若只有当前版本的源码和依赖，可用 `npm run verify:cli` 比较当前的源码、编译版和两种装配。历史差异验证仍需要完整的 Git 对象。
+
+## 独立复核后的补充
+
+针对 `dd9003f` 的独立报告由 B 提供。复核前仅比较了常用会话，遗漏了非法 SVG 的拒绝行为。新增测试先复现失败，再修复分组裸文本与嵌套标签的处理。`8abc509` 修改统计实现，增加共享 SVG 标签的语义类型区分。`0622703` 的 Git 作者字段为 dot，初版实际分工请共同确认。本轮只列出可由提交核实的增量。
 
 ## 请 A 核对
 
