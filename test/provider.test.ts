@@ -45,3 +45,38 @@ test('composite test provider uses only public contracts: create/read/serialize/
   assert.throws(()=>codec.decode('<svg><g id="p" data-kind="probe"/></svg>'),/incomplete probe/);
   assert.throws(()=>codec.decode('<svg><g id="p" data-kind="probe"><rect id="p-part"/><rect id="p-part"/></g></svg>'),/id already exists/);
 });
+
+test('a provider returning the wrong kind cannot replace a tree or discard redo', async () => {
+  const { registry, factory, editor } = await createHost();
+  const wrong = (id: string) => {
+    const group = new ProbeGroup(id);
+    group.append(factory.create('rect', id + '-part', ['1', '2', '3', '4']));
+    return group;
+  };
+  assert.ok(await registry.activate({ activate(c) {
+    c.registerShape('wrong', { type: 'wrong', create: wrong, read: record => wrong(record.id) });
+  } }, { name: 'bad-identity', contributes: { shapes: ['wrong'] } }));
+  await editor.execute(['init']);
+  await editor.execute(['create', 'g', 'kept']);
+  await editor.execute(['create', 'g', 'later']);
+  await editor.execute(['undo']);
+  const before = await editor.execute(['tree']);
+  await assert.rejects(editor.execute(['create', 'wrong', 'bad']), /changed the requested kind/);
+  assert.equal(await editor.execute(['tree']), before);
+  await editor.execute(['redo']);
+  assert.match(await editor.execute(['tree']), /g#later/);
+});
+
+test('SVG diagnostics distinguish a wrong tag from a wrong semantic kind', async () => {
+  const { registry, factory } = await createHost();
+  assert.ok(await registry.activate({ activate(c) {
+    c.registerShape('wrong', {
+      type: 'wrong', create: id => new ProbeGroup(id), read: record => new ProbeGroup(record.id),
+    });
+  } }, { name: 'read-identity', contributes: { shapes: ['wrong'] } }));
+  const codec = new SvgCodec(factory);
+  assert.throws(() => codec.decode('<svg><g data-kind="wrong"/></svg>'),
+    /incompatible shape kind: expected wrong, got probe/);
+  assert.throws(() => codec.decode('<svg><circle data-kind="wrong"/></svg>'),
+    /incompatible SVG tag for wrong: expected <circle>, got <g>/);
+});
