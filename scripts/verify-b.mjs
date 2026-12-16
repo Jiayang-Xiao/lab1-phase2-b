@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { checkCurrent, compare, temporaryDirectory } from './replay.mjs';
 
 // Use immutable revisions: remote branch names may change when the work is integrated.
-const demos = [
+export const demos = [
   { folder: 'command-dir', code: '46191ba', config: '7c542a5', session: 'dir',
     commands: 'dir\nhelp\ninit\ncreate rect r 1 2 3 4\nundo\ndir\nredo\nshow r\n' },
   { folder: 'command-stats', code: '7c7a27e', config: 'a70e701', session: 'stats',
@@ -47,10 +48,19 @@ function exportSources(commit, directory) {
   return directory;
 }
 
-function verifyDemo({ folder, code, config, session, commands }) {
+export function inspectDemo({ folder, code, config }) {
   const codeChange = inspect(code, folder, 'src/main.ts');
   const configChange = inspect(config, folder, 'plugins.config.json');
+  // The stats pair starts from the two dir assemblies. Only wiring may differ in runtime code.
+  assert.equal(git('diff', codeChange.base, configChange.base, '--',
+    'src', 'plugins', ':(exclude)src/main.ts'), '', 'different starting implementations');
   assert.equal(codeChange.pluginTree, configChange.pluginTree, 'package differs across demos');
+  return { folder, codeChange, configChange };
+}
+
+export function verifyDemo(demo) {
+  const { folder, code, config, session, commands } = demo;
+  const { codeChange, configChange } = inspectDemo(demo);
   const result = temporaryDirectory(root => {
     const a = exportSources(codeChange.commit, join(root, 'code'));
     const b = exportSources(configChange.commit, join(root, 'config'));
@@ -60,7 +70,13 @@ function verifyDemo({ folder, code, config, session, commands }) {
   return { folder, codeChange, configChange, commands, result };
 }
 
-const result = { current: checkCurrent(), demos: demos.map(verifyDemo) };
-if (process.argv.includes('--record')) {
-  writeFileSync('docs/evidence/member-b/verification.json', JSON.stringify(result, null, 2) + '\n');
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const path = 'docs/evidence/member-b/verification.json';
+  const result = { current: checkCurrent(), demos: demos.map(verifyDemo) };
+  const json = JSON.stringify(result, null, 2) + '\n';
+  if (process.argv.includes('--record')) writeFileSync(path, json);
+  else {
+    assert.deepEqual(JSON.parse(json), JSON.parse(readFileSync(path, 'utf8')), 'verification evidence is stale');
+    console.log('OK recorded evidence matches the current replay and all four pairs');
+  }
 }
