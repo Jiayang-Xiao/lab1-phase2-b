@@ -43,6 +43,24 @@ test('parent links follow container operations and invalid plugin back-reference
   assert.throws(() => doc.validate(), /inconsistent parent: child/);
 });
 
+test('a plugin container built on public Group keeps ownership and guards after cloning', async () => {
+  const { factory } = await createHost();
+  const group = new ProbeGroup('p');
+  group.append(factory.create('rect', 'p-part', ['1', '2', '3', '4']));
+  const extra = new Group('extra');
+  group.append(extra);
+  const copy = group.clone();
+  assert.equal(copy.kind, 'probe');
+  copy.validate();
+  for (const child of copy.children) assert.equal(child.parent, copy);
+  assert.throws(() => new Group('outside').append(copy.children[0]!), /required child/);
+  assert.equal(copy.children[0]!.parent, copy);
+  copy.remove(copy.children[1]!);
+  assert.equal(extra.parent, group);
+  assert.equal(group.children.length, 2);
+  assert.equal(copy.children.length, 1);
+});
+
 test('composite test provider uses only public contracts: create/read/serialize/clone/guards and whole-subtree IDs',async()=>{
   const host=await createHost(),run=(s:string)=>host.editor.execute(new Tokenizer().parse(s));
   const plugin=new class {

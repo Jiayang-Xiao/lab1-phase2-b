@@ -27,6 +27,11 @@ test('each decorator gets one private document pair per rendering, independent o
         context.document.resize(10, 10);
         context.savedDocument!.resize(10, 10);
         context.document.find('g0').set('fill', 'red');
+      } else {
+        // This deliberately nonconforming decorator sees its own changes on later rows.
+        assert.equal(context.document.width, 10);
+        assert.equal(context.savedDocument!.width, 10);
+        if (shape.id === 'g0') assert.equal(shape.getAttributes().fill, 'red');
       }
       return '';
     } });
