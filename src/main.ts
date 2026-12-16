@@ -15,6 +15,8 @@ if(args.length && !(args.length===2 && args[0]==='--config')) {
     await host.registry.activate(dir, require('../plugins/command-dir/package.json'));
     const { default: stats } = await import('../plugins/command-stats/activate.js');
     await host.registry.activate(stats, require('../plugins/command-stats/package.json'));
+    const { default: box } = await import('../plugins/shape-box/index.js');
+    await host.registry.activate(box, require('../plugins/shape-box/package.json'));
   } else {
     await new PluginLoader(host.registry, report).loadConfig(resolve(args[1]!));
   }
