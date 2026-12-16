@@ -22,6 +22,21 @@ async function fixture() {
 }
 
 const create = 'create box n 120 100 160 60 "开始" in scene';
+test('edit and undo messages use the semantic type while tree keeps the SVG type', async () => {
+  const { run } = await fixture();
+  await run(create);
+  await run('create box peer 10 10 50 30 "peer"');
+  assert.equal(await run('addto n peer'), 'box#peer moved into box#n');
+  assert.equal(await run('delete peer'), 'box#peer deleted');
+  assert.equal(await run('undo'), 'box#peer restored into box#n');
+  assert.match(await run('undo'), /^box#peer restored into svg /);
+  for (const command of ['scale n 2', 'front n', 'set n stroke red']) {
+    assert.match(await run(command), /^box#n /);
+    assert.match(await run('undo'), /^box#n /);
+  }
+  assert.match(await run('tree n'), /^g#n \(box\)$/m);
+});
+
 test('nested boxes move and scale as a unit and stats counts their leaves in DFS order', async () => {
   const { host, run } = await fixture();
   assert.ok(await host.registry.activate(stats, require('../plugins/command-stats/package.json')));

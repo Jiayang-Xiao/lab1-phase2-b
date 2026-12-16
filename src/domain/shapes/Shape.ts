@@ -58,10 +58,10 @@ export abstract class Shape {
   }
   attributeSummary(attribute: string, value: string | undefined, _restoring: boolean): string {
     const displayed = value === undefined ? '(unset)' : JSON.stringify(value);
-    return `${this.type}#${this.id} updated: ${attribute}=${displayed}`;
+    return `${this.kind}#${this.id} updated: ${attribute}=${displayed}`;
   }
   movementSummary(dx: number, dy: number, backward = false): string {
-    return `${this.type}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
+    return `${this.kind}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
   }
 
   protected copyTo(target: Shape): void {
