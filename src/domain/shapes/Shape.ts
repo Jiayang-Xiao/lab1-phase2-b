@@ -53,6 +53,13 @@ export abstract class Shape {
     return ['fill', 'stroke', 'stroke-width'].filter(key => this.attributes.has(key))
       .map(key => `${key}=${this.attributes.get(key)}`).join(' ');
   }
+  creationSummary(parentId?: string): string {
+    return `${this.kind}#${this.id} created${parentId ? ` in g#${parentId}` : ''}`;
+  }
+  attributeSummary(attribute: string, value: string | undefined, _restoring: boolean): string {
+    const displayed = value === undefined ? '(unset)' : JSON.stringify(value);
+    return `${this.type}#${this.id} updated: ${attribute}=${displayed}`;
+  }
   movementSummary(dx: number, dy: number, backward = false): string {
     return `${this.type}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
   }

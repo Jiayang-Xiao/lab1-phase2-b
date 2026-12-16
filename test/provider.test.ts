@@ -27,7 +27,11 @@ test('composite test provider uses only public contracts: create/read/serialize/
   await run('init');await run('create g scene');await run('create rect p-part 0 0 1 1');
   const before=await run('tree');
   await assert.rejects(run('create probe p in scene'),/id already exists: p-part/);assert.equal(await run('tree'),before);
-  await run('delete p-part');await run('create probe p in scene');const initial=await run('tree');
+  await run('delete p-part');
+  assert.equal(await run('create probe p in scene'),'probe created inside scene');
+  assert.equal(await run('set p stroke red'),'changed probe stroke to red');
+  assert.equal(await run('undo'),'restored probe stroke to none');
+  const initial=await run('tree');
   await run('move p 10 0');await run('undo');assert.equal(await run('tree'),initial);
   await run('redo');const moved=await run('tree');
   await assert.rejects(run('delete p-part'),/required child/);
