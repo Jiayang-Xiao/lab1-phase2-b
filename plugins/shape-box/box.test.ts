@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Group, Shape, SvgDocument } from '../../src/public.js';
-import type { AttributeHandler, PluginContext, ShapeProvider, TreeDecorator } from '../../src/public.js';
+import type { AttributeHandler, ShapeProvider, TreeDecorator } from '../../src/public.js';
 import plugin from './index.js';
 
 // No built-in provider, command, loader or other plugin is used here.
@@ -27,11 +27,13 @@ function setup() {
   let label!: TreeDecorator;
   const handlers = new Map<string, AttributeHandler>();
   plugin.activate({
+    get directory(): never { throw new Error('box cannot depend on directory services'); },
+    registerCommand() { assert.fail('box must not add commands'); },
     registerShape(name, item) { assert.equal(name, 'box'); provider = item; },
     registerDecorator(name, item) { assert.equal(name, 'box-type-label'); label = item; },
     registerAttribute(name, item) { handlers.set(name, item); },
     createShape(type, id, args) { return new Part(id, type, args); },
-  } as PluginContext);
+  });
   assert.deepEqual([...handlers.keys()], ['box-fill', 'box-label']);
   return { provider, label, handlers };
 }
