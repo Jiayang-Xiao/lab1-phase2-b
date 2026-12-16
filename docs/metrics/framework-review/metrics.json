@@ -253,8 +253,8 @@
     }
   },
   "after": {
-    "ref": "9dc6a59",
-    "revision": "9dc6a5936d53c03e956b822f4dc34d70e9b81836",
+    "ref": "74534de",
+    "revision": "74534deb7677a653d0e7fb8010d3d2ef9089f67c",
     "files": [
       {
         "path": "plugins/builtin-shapes/BuiltinProvider.ts",
@@ -435,8 +435,8 @@
         "path": "src/application/Editor.ts",
         "category": "kernel",
         "responsibility": "调度命令并协调会话、存储和历史",
-        "lines": 128,
-        "complexity": 39
+        "lines": 134,
+        "complexity": 45
       },
       {
         "path": "src/application/EditorSession.ts",
@@ -463,7 +463,7 @@
         "path": "src/application/ShapeFactory.ts",
         "category": "kernel",
         "responsibility": "集中处理图形创建和读入构造",
-        "lines": 23,
+        "lines": 26,
         "complexity": 11
       },
       {
@@ -554,7 +554,7 @@
         "path": "src/application/ports/DocumentStore.ts",
         "category": "kernel",
         "responsibility": "定义文档读取及写出端口",
-        "lines": 6,
+        "lines": 8,
         "complexity": 0
       },
       {
@@ -652,7 +652,7 @@
         "path": "src/extensions/TreeDecorator.ts",
         "category": "kernel",
         "responsibility": "约定树行标签、渲染上下文和成功事件回调",
-        "lines": 16,
+        "lines": 20,
         "complexity": 0
       },
       {
@@ -687,8 +687,8 @@
         "path": "src/infrastructure/FileDocumentStore.ts",
         "category": "assembly",
         "responsibility": "在文件与文档之间传递 SVG 文本并处理读写错误",
-        "lines": 26,
-        "complexity": 6
+        "lines": 38,
+        "complexity": 9
       },
       {
         "path": "src/infrastructure/NodeDirectoryReader.ts",
@@ -721,12 +721,12 @@
     ],
     "totals": {
       "kernel": {
-        "lines": 773,
-        "complexity": 291
+        "lines": 788,
+        "complexity": 297
       },
       "assembly": {
-        "lines": 383,
-        "complexity": 151
+        "lines": 395,
+        "complexity": 154
       },
       "plugin": {
         "lines": 654,
@@ -736,12 +736,12 @@
   },
   "delta": {
     "kernel": {
-      "lines": 269,
-      "complexity": 112
+      "lines": 284,
+      "complexity": 118
     },
     "assembly": {
-      "lines": 179,
-      "complexity": 66
+      "lines": 191,
+      "complexity": 69
     },
     "plugin": {
       "lines": 399,

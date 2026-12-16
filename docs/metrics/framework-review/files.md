@@ -2,7 +2,7 @@
 
 Baseline: 1ba8f9243564bd01e01fda31926e74530febee3a
 
-Target: 9dc6a5936d53c03e956b822f4dc34d70e9b81836
+Target: 74534deb7677a653d0e7fb8010d3d2ef9089f67c
 
 | File | Category | Responsibility | Lines | Cyclomatic |
 |---|---|---|---:|---:|
@@ -31,11 +31,11 @@ Target: 9dc6a5936d53c03e956b822f4dc34d70e9b81836
 | plugins/tree-modified-star/ModifiedStar.ts | plugin | 比较保存点与当前树并把变更标记传播到祖先 | 52 | 25 |
 | plugins/tree-modified-star/ModifiedStarPlugin.ts | plugin | 注册保存点修改标记装饰器 | 8 | 1 |
 | plugins/tree-modified-star/index.ts | plugin | 向两种装配提供修改标记插件实例 | 2 | 0 |
-| src/application/Editor.ts | kernel | 调度命令并协调会话、存储和历史 | 128 | 39 |
+| src/application/Editor.ts | kernel | 调度命令并协调会话、存储和历史 | 134 | 45 |
 | src/application/EditorSession.ts | kernel | 维护活动文档和默认保存路径 | 25 | 8 |
 | src/application/History.ts | kernel | 管理编辑草稿、撤销和重做栈及历史阻断点 | 56 | 11 |
 | src/application/HistoryEntry.ts | kernel | 保存一项编辑的前后快照与双向反馈 | 11 | 1 |
-| src/application/ShapeFactory.ts | kernel | 集中处理图形创建和读入构造 | 23 | 11 |
+| src/application/ShapeFactory.ts | kernel | 集中处理图形创建和读入构造 | 26 | 11 |
 | src/application/TreeFormatter.ts | kernel | 排列整树、子树和单节点的文字输出 | 36 | 11 |
 | src/application/commands/AddToCommand.ts | plugin | 把图形移入指定容器并记录原位置反馈 | 17 | 4 |
 | src/application/commands/Command.ts | plugin | 定义一次编辑和对应撤销反馈的协议 | 6 | 0 |
@@ -48,7 +48,7 @@ Target: 9dc6a5936d53c03e956b822f4dc34d70e9b81836
 | src/application/commands/ScaleCommand.ts | plugin | 校验缩放因子并缩放图形或子树 | 20 | 6 |
 | src/application/commands/SetCommand.ts | plugin | 读取旧值并处理属性修改与恢复提示 | 21 | 5 |
 | src/application/commands/UngroupCommand.ts | plugin | 解除分组并恢复子节点的同级关系 | 13 | 3 |
-| src/application/ports/DocumentStore.ts | kernel | 定义文档读取及写出端口 | 6 | 0 |
+| src/application/ports/DocumentStore.ts | kernel | 定义文档读取及写出端口 | 8 | 0 |
 | src/cli/Repl.ts | assembly | 逐行读取终端输入并分离正常输出和错误 | 29 | 8 |
 | src/cli/Tokenizer.ts | assembly | 按空白、引号和转义规则拆分命令参数 | 29 | 14 |
 | src/domain/EditorError.ts | kernel | 表示可向用户报告的编辑错误并校验数字 | 12 | 5 |
@@ -62,12 +62,12 @@ Target: 9dc6a5936d53c03e956b822f4dc34d70e9b81836
 | src/extensions/ExtensionRegistry.ts | kernel | 暂存并核对注册项，分发命令、图形、属性和树标签 | 140 | 100 |
 | src/extensions/Plugin.ts | kernel | 声明激活入口、贡献清单和注册上下文 | 24 | 0 |
 | src/extensions/ShapeProvider.ts | kernel | 约定图形构造与 SVG 记录读入协议 | 16 | 0 |
-| src/extensions/TreeDecorator.ts | kernel | 约定树行标签、渲染上下文和成功事件回调 | 16 | 0 |
+| src/extensions/TreeDecorator.ts | kernel | 约定树行标签、渲染上下文和成功事件回调 | 20 | 0 |
 | src/host/BuiltinCommand.ts | assembly | 把内置操作和命令元数据封装为注册项 | 7 | 2 |
 | src/host/BuiltinCommandsPlugin.ts | assembly | 注册基础命令并注入编辑构造和属性分发逻辑 | 50 | 24 |
 | src/host/PluginLoader.ts | assembly | 解析配置与模块路径并将插件交给统一激活入口 | 65 | 31 |
 | src/host/bootstrap.ts | assembly | 创建默认宿主，装配服务并激活基础图形和命令 | 39 | 6 |
-| src/infrastructure/FileDocumentStore.ts | assembly | 在文件与文档之间传递 SVG 文本并处理读写错误 | 26 | 6 |
+| src/infrastructure/FileDocumentStore.ts | assembly | 在文件与文档之间传递 SVG 文本并处理读写错误 | 38 | 9 |
 | src/infrastructure/NodeDirectoryReader.ts | assembly | 把 Node 文件系统条目适配为目录服务数据 | 11 | 7 |
 | src/infrastructure/SvgCodec.ts | assembly | 解析受支持的 SVG 子集、分配标识并编码文档 | 101 | 52 |
 | src/main.ts | assembly | 选择装配方式并启动命令行会话 | 26 | 1 |
