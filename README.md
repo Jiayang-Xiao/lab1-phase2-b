@@ -51,6 +51,6 @@ npm run verify:b
 - `verify:cli` 会构建并比对源码版、编译版两种装配的输出及 SVG。`verify:b` 还会用 Git、tar 核对四组独立接入提交，需保留演示分支历史。见[复验与交接](doc/member-b-review.md)。
 - `npm run demo:undo` 从实际 CLI 重新导出撤销回放。页面本地运行，无需联网。
 
-[第二部分报告与扩展点清单](doc/README.md) · [输入会话](doc/transcript) · [验收证据](docs/evidence/member-b) · [历史指标](docs/metrics/README.md)
+[第二部分报告与扩展点清单](doc/README.md) · [输入会话](doc/transcript) · [独立审查复核](doc/review-followup.md) · [验收证据](docs/evidence/README.md) · [历史指标](docs/metrics/README.md)
 
 当前范围为 Phase 2 第二部分。小组还需共同确认 Phase 1 的 `final` 基线、汇总其他部分并发布 `p2`。
