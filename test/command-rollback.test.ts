@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { createHost } from '../src/host/bootstrap.js';
 import { SvgDocument } from '../src/public.js';
 import type { EditorEvent, ExecutionContext } from '../src/public.js';
@@ -78,6 +78,94 @@ test('a staged save leaves real files untouched on failure and commits the selec
   await assert.rejects(readFile(second, 'utf8'), { code: 'ENOENT' });
   assert.equal(await editor.execute(['stage', 'commit']), 'canvas 100x200');
   assert.match(await readFile(file, 'utf8'), /width="100" height="200"/);
+});
+
+async function aliasHost() {
+  const { registry, editor } = await createHost();
+  assert.ok(await registry.activate({ activate(c) {
+    c.registerCommand('alias', {
+      name: 'alias', syntax: 'alias', mode: 'document', requiresDocument: true,
+      async execute(args, ctx) {
+        await ctx.save([args[1]!]);
+        ctx.canvas(['30', '40']);
+        if (args[0] === 'save') return ctx.save([args[2]!]);
+        return ctx.read([args[2]!]);
+      },
+    });
+  } }, { name: 'alias-test', contributes: { commands: ['alias'] } }));
+  await editor.execute(['init', '10', '20']);
+  return (...args: string[]) => editor.execute(args);
+}
+
+test('equivalent destinations can be saved twice, but another directory is a separate target', async t => {
+  const root = await mkdtemp(join(process.cwd(), '.verify-paths-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'sub'));
+  const file = join(root, 'file.svg');
+  const alias = [relative(process.cwd(), root), 'sub', '..', 'file.svg'].join(sep);
+  const run = await aliasHost();
+  await assert.rejects(run('alias', 'save', file, join(root, 'sub', 'file.svg')), /one destination/);
+  assert.equal(await run('canvas'), 'canvas 10x20');
+  await assert.rejects(readFile(file), { code: 'ENOENT' });
+  assert.equal(await run('alias', 'save', file, alias), 'saved to ' + alias + ' (0 elements)');
+  assert.match(await readFile(file, 'utf8'), /width="30" height="40"/);
+  assert.equal(await run('save'), 'saved to ' + file + ' (0 elements)');
+});
+
+test('an alias can read the staged snapshot before publication, even over stale disk contents', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'svg alias-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'sub'));
+  const file = join(root, 'file.svg');
+  const alias = [root, 'sub', '..', 'file.svg'].join(sep);
+  const run = await aliasHost();
+  for (const stale of [false, true]) {
+    if (stale) await writeFile(file, '<svg width="99" height="88"/>');
+    assert.equal(await run('alias', 'read', file, alias), 'read ' + alias + ' (0 elements)');
+    assert.equal(await run('canvas'), 'canvas 10x20');
+    assert.match(await readFile(file, 'utf8'), /width="10" height="20"/);
+    assert.equal(await run('save'), 'saved to ' + alias + ' (0 elements)');
+  }
+});
+
+test('a directory link refers to the same save destination even for a new file', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'svg-linked-dir-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, 'real'), link = join(root, 'alias');
+  await mkdir(dir);
+  await symlink(dir, link, process.platform === 'win32' ? 'junction' : 'dir');
+  const file = join(dir, 'new.svg'), alias = join(link, 'new.svg');
+  const run = await aliasHost();
+  assert.equal(await run('alias', 'read', file, alias), 'read ' + alias + ' (0 elements)');
+  assert.match(await readFile(file, 'utf8'), /width="10" height="20"/);
+});
+
+test('a late destination check cannot publish a save after its command failed', async () => {
+  const writes: string[] = [];
+  let resume!: (same: boolean) => void;
+  let pending!: Promise<string>;
+  const { registry, editor } = await createHost({ store: {
+    sameDestination: () => new Promise<boolean>(resolve => { resume = resolve; }),
+    async write(path) { writes.push(path); },
+    async read() { throw new Error('unexpected read'); },
+  } });
+  assert.ok(await registry.activate({ activate(c) {
+    c.registerCommand('late', {
+      name: 'late', syntax: 'late', mode: 'document', requiresDocument: true,
+      async execute(_, ctx) {
+        await ctx.save(['first']);
+        pending = ctx.save(['alias']);
+        throw new Error('aborted');
+      },
+    });
+  } }, { name: 'late', contributes: { commands: ['late'] } }));
+  await editor.execute(['init']);
+  await assert.rejects(editor.execute(['late']), /aborted/);
+  resume(true);
+  await assert.rejects(pending, /command ended/);
+  await editor.execute(['tree']);
+  await assert.rejects(editor.execute(['save']), /no file path/);
+  assert.deepEqual(writes, []);
 });
 
 test('failed document and history commands preserve canvas, history, save point, path and events', async () => {

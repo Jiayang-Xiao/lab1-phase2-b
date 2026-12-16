@@ -5,7 +5,7 @@ export interface ExecutionContext {
   edit(command: EditCommand): string;
   init(args: readonly string[]): string;
   read(args: readonly string[]): Promise<string>;
-  /** Stage a save. The host publishes one destination after execute returns a valid result. */
+  /** Stage one destination. Equivalent file paths share the latest snapshot until commit. */
   save(args: readonly string[]): Promise<string>;
   canvas(args: readonly string[]): string;
   tree(id?: string): string;

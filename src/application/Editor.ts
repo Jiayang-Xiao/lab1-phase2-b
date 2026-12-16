@@ -78,13 +78,17 @@ export class Editor implements ExecutionContext {
     this.history.afterDocumentCommand(); this.notify('init');
     return `canvas ${document.width}x${document.height} created`;
   }
+  private sameDestination(left: string, right: string): boolean | Promise<boolean> {
+    return left === right || (this.store.sameDestination?.(left, right) ?? false);
+  }
   async read(values: readonly string[]): Promise<string> {
     this.requireMode('document');
     const args = new CommandArguments(values); args.count(1);
     const path = args.at(0);
     const transaction = this.pendingEvents;
-    const { document, warnings } = this.pendingSave?.path === path
-      ? { document: this.pendingSave.document.clone(), warnings: [] }
+    const staged = this.pendingSave;
+    const { document, warnings } = staged && await this.sameDestination(staged.path, path)
+      ? { document: staged.document.clone(), warnings: [] }
       : await this.store.read(path);
     if (transaction !== this.pendingEvents) throw new EditorError('document command has ended');
     document.validate();
@@ -98,11 +102,13 @@ export class Editor implements ExecutionContext {
     const document = this.session.document(), path = values[0] ?? this.session.path;
     if (!path) throw new EditorError('no file path. use save <file.svg>');
     // FileDocumentStore can atomically replace one file. Do not publish it before the command succeeds.
-    if (this.pendingSave && this.pendingSave.path !== path) {
+    const staged = this.pendingSave;
+    if (staged && !(await this.sameDestination(staged.path, path))) {
       throw new EditorError('a document command can save only one destination');
     }
+    if (staged !== this.pendingSave) throw new EditorError('staged save changed or command ended');
     this.savedDocument = document.clone();
-    this.pendingSave = { path, document: this.savedDocument };
+    this.pendingSave = { path: staged?.path ?? path, document: this.savedDocument };
     this.session.savedTo(path);
     this.history.afterDocumentCommand(); this.notify('save');
     return `saved to ${path} (${document.all().length} elements)`;
