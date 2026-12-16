@@ -17,6 +17,8 @@ if(args.length && !(args.length===2 && args[0]==='--config')) {
     await host.registry.activate(stats, require('../plugins/command-stats/package.json'));
     const { default: box } = await import('../plugins/shape-box/index.js');
     await host.registry.activate(box, require('../plugins/shape-box/package.json'));
+    const { default: star } = await import('../plugins/tree-modified-star/index.js');
+    await host.registry.activate(star, require('../plugins/tree-modified-star/package.json'));
   } else {
     await new PluginLoader(host.registry, report).loadConfig(resolve(args[1]!));
   }
