@@ -41,7 +41,7 @@ assert.doesNotMatch(undoColor.svg, /#f5a623/);
 const data = [initial, ...frames].map(({ svg, tree, command, feedback }) => ({
   image: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), tree, command, feedback,
 }));
-const template = readFileSync('scripts/undo-template.html', 'utf8');
+const template = readFileSync('scripts/undo-template.html', 'utf8').replaceAll('\r\n', '\n');
 const html = template.replace('/*REPLAY*/', () => JSON.stringify(data).replaceAll('<', '\\u003c'));
 writeFileSync(join(evidence, 'undo-demo.html'), html);
 console.log('Verified two undo and two redo commands, including exact equality with flowchart-box.svg.');
