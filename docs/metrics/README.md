@@ -1,27 +1,26 @@
 # CLI 历史指标
 
-成员 B 集成阶段的[清单](member-b/files.md)及[指标](member-b/metrics.json)对比 `1ba8f92` 和 `f004647`。默认几何叶子与其基类已迁到 `plugins/builtin-shapes`，归入插件，通用 Group 和 Shape 仍属内核。历史基线中 GeometricShape 原归内核，因此增量包括分类迁移。之后的测试、回放工具与文档不计入运行源码。
+[成员 B 文件及职责](member-b/files.md)和[分类增量](member-b/metrics.json)使用 Phase 1 基线 `1ba8f92` 与 B 复核后的运行源码 `288a9c8`。另保留[框架阶段](framework/files.md)和[A 交接阶段](member-a/files.md)的对照。本次按原始提交重新生成两份早期清单，逐文件检查路径、类别、物理行数与复杂度均未变化。
+
+[脚本](../../scripts/metrics.mjs)从 Git 历史取数，用[职责表](../../scripts/metric-roles.json)按文件路径补充中文说明。职责是按源码记录的文字，不参与数字计算。遇到新文件未说明职责时脚本会指出路径。生成结果的 JSON 保留两端完整哈希、全部明细、汇总与增量，Markdown 按目标版本列出文件。
 
 ```powershell
-npm run metrics -- --from 1ba8f9243564bd01e01fda31926e74530febee3a --to f004647 --output docs/metrics/member-b
+$base = '1ba8f9243564bd01e01fda31926e74530febee3a'
+npm run metrics -- --from $base --to 9b4a358f9d52d97b99ca1724d9eb2eebf73f1799 --output docs/metrics/framework
+npm run metrics -- --from $base --to ef2f4cc93ff8c73ef5c291284441703aa93f4fbe --output docs/metrics/member-a
+npm run metrics -- --from $base --to 288a9c8 --output docs/metrics/member-b
 ```
 
-下面保留 A 阶段的计算口径和发布说明。
+## 分类与计算
 
-数字仅由 scripts/metrics.mjs 从 Git 历史生成，不扫描未提交工作区作为正式指标。包含文件清单、导出符号所表示的职责、物理行数与圈复杂度，按 kernel/assembly/plugin 分类。
+- 只统计 `src/` 和 `plugins/` 的已跟踪 .ts、.js、.mjs 运行源码。排除类型声明、测试、依赖、构建产物、文档、指标脚本与 VS Code 扩展。
+- `kernel` 包含领域对象、通用的 Shape 和 Group、扩展契约、注册表及应用层的通用逻辑。`assembly` 包含宿主、基础设施、命令行入口。`plugin` 包含插件目录、原有具体叶子和编辑命令目录。沿用 A 的口径，内核中旧的 GeometricShape 迁移到插件目录后归入插件。分类迁移影响增量。
+- 物理行数按去掉末尾空白后的源码计，文件内部空行和注释计入。每个有实现的函数从 1 开始，每个 if、三元表达式、循环、catch、非 default 的 case 和 &&、||、?? 各加 1，嵌套函数独立计数。复杂度按类别求和。
 
-- 范围：src/ 与 plugins/ 的已跟踪 .ts/.js/.mjs，不含 .d.ts。
-- 排除：node_modules、dist、测试、文档、指标脚本；VS Code 扩展不混入 CLI。
-- 原路径暂保留：application/commands 下内置命令实现与旧具体叶子归 plugin；结构性 Group 归 kernel；host、基础设施、CLI 入口归 assembly。分类规则写在脚本中，并随报告输出。
-- 复杂度：每个带实现的函数基数 1，加 if、条件表达式、循环、catch、非 default case、&&/||/??；嵌套函数独立计算。它是已声明算法的函数复杂度总和，不冒称第三方工具的默认口径。
+## 小组发布
 
-已存在 framework/：Phase 1 真实基线 1ba8f92 → 稳定框架提交 9b4a358。A 阶段最终运行源码指标见 member-a/。
-
-member-a/ 的目标哈希在 JSON 中明确记录，指向本轮代码与测试完成的提交；随后只提交报告/指标文件，不改变统计范围内的运行源码。本报告不是全组 p2 的正式最终指标。
+离线包没有 `final` 与 `p2`。以上均为阶段数据。小组核实标签后执行以下命令，检查新文件的说明并将结果另存到 release 目录。标签缺失时脚本会失败。
 
 ```powershell
-npm run metrics -- --from 1ba8f9243564bd01e01fda31926e74530febee3a --to 9b4a358 --output docs/metrics/framework
 npm run metrics -- --from final --to p2 --output docs/metrics/release
 ```
-
-当前 final/p2 均未核实存在。正式命令在缺标签时会明确失败，不会悄悄改为 HEAD；由小组确认基线和完成整组交付后再运行。生成脚本、指标方法及 JSON 中的完整提交哈希可复核。
