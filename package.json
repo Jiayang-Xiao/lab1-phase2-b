@@ -12,6 +12,8 @@
     "test:shapes": "node --import tsx --test plugins/builtin-shapes/providers.test.ts",
     "test:box": "node --import tsx --test plugins/shape-box/box.test.ts",
     "test:star": "node --import tsx --test plugins/tree-modified-star/star.test.ts",
+    "verify:cli": "npm run build && node scripts/replay.mjs",
+    "verify:b": "npm run build && node scripts/verify-b.mjs",
     "metrics": "node scripts/metrics.mjs",
     "test:dir": "npm --prefix plugins/command-dir test"
   },

@@ -1,0 +1,751 @@
+{
+  "scope": "CLI tracked runtime source; excludes dependencies, builds, tests, docs, metrics scripts and VSCode extensions",
+  "method": "Physical lines; AST cyclomatic sum per implemented function: 1 + if/conditional/loops/catch/case/&&/||/??. Nested functions counted separately. Baseline concrete leaves and command implementations classify as plugin for before/after comparability; structural Group remains kernel.",
+  "before": {
+    "ref": "1ba8f9243564bd01e01fda31926e74530febee3a",
+    "revision": "1ba8f9243564bd01e01fda31926e74530febee3a",
+    "files": [
+      {
+        "path": "src/application/Editor.ts",
+        "category": "kernel",
+        "responsibility": "Exports Editor",
+        "lines": 117,
+        "complexity": 33
+      },
+      {
+        "path": "src/application/EditorSession.ts",
+        "category": "kernel",
+        "responsibility": "Exports EditorSession",
+        "lines": 20,
+        "complexity": 6
+      },
+      {
+        "path": "src/application/History.ts",
+        "category": "kernel",
+        "responsibility": "Exports History",
+        "lines": 49,
+        "complexity": 9
+      },
+      {
+        "path": "src/application/HistoryEntry.ts",
+        "category": "kernel",
+        "responsibility": "Exports HistoryEntry",
+        "lines": 11,
+        "complexity": 1
+      },
+      {
+        "path": "src/application/ShapeFactory.ts",
+        "category": "kernel",
+        "responsibility": "Exports ShapeFactory",
+        "lines": 26,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/TreeFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Exports TreeFormatter",
+        "lines": 32,
+        "complexity": 10
+      },
+      {
+        "path": "src/application/commands/AddToCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports AddToCommand",
+        "lines": 17,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/Command.ts",
+        "category": "plugin",
+        "responsibility": "Exports Command",
+        "lines": 6,
+        "complexity": 0
+      },
+      {
+        "path": "src/application/commands/CommandArguments.ts",
+        "category": "plugin",
+        "responsibility": "Exports CommandArguments",
+        "lines": 15,
+        "complexity": 8
+      },
+      {
+        "path": "src/application/commands/CreateCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports CreateCommand",
+        "lines": 24,
+        "complexity": 6
+      },
+      {
+        "path": "src/application/commands/DeleteCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports DeleteCommand",
+        "lines": 18,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/GroupCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports GroupCommand",
+        "lines": 14,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/commands/MoveCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports MoveCommand",
+        "lines": 17,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/commands/ReorderCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports ReorderCommand",
+        "lines": 17,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/ScaleCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports ScaleCommand",
+        "lines": 20,
+        "complexity": 6
+      },
+      {
+        "path": "src/application/commands/SetCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports SetCommand",
+        "lines": 19,
+        "complexity": 5
+      },
+      {
+        "path": "src/application/commands/UngroupCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports UngroupCommand",
+        "lines": 13,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/ports/DocumentStore.ts",
+        "category": "kernel",
+        "responsibility": "Exports DocumentStore",
+        "lines": 6,
+        "complexity": 0
+      },
+      {
+        "path": "src/cli/Repl.ts",
+        "category": "assembly",
+        "responsibility": "Exports Repl",
+        "lines": 29,
+        "complexity": 8
+      },
+      {
+        "path": "src/cli/Tokenizer.ts",
+        "category": "assembly",
+        "responsibility": "Exports Tokenizer",
+        "lines": 29,
+        "complexity": 14
+      },
+      {
+        "path": "src/domain/EditorError.ts",
+        "category": "kernel",
+        "responsibility": "Exports EditorError",
+        "lines": 12,
+        "complexity": 5
+      },
+      {
+        "path": "src/domain/SvgDocument.ts",
+        "category": "kernel",
+        "responsibility": "Exports SvgDocument",
+        "lines": 86,
+        "complexity": 40
+      },
+      {
+        "path": "src/domain/shapes/Circle.ts",
+        "category": "plugin",
+        "responsibility": "Exports Circle",
+        "lines": 10,
+        "complexity": 1
+      },
+      {
+        "path": "src/domain/shapes/Ellipse.ts",
+        "category": "plugin",
+        "responsibility": "Exports Ellipse",
+        "lines": 10,
+        "complexity": 1
+      },
+      {
+        "path": "src/domain/shapes/GeometricShape.ts",
+        "category": "kernel",
+        "responsibility": "Exports GeometricShape",
+        "lines": 48,
+        "complexity": 27
+      },
+      {
+        "path": "src/domain/shapes/Group.ts",
+        "category": "kernel",
+        "responsibility": "Exports Group",
+        "lines": 39,
+        "complexity": 18
+      },
+      {
+        "path": "src/domain/shapes/Line.ts",
+        "category": "plugin",
+        "responsibility": "Exports Line",
+        "lines": 13,
+        "complexity": 3
+      },
+      {
+        "path": "src/domain/shapes/Rect.ts",
+        "category": "plugin",
+        "responsibility": "Exports Rect",
+        "lines": 11,
+        "complexity": 1
+      },
+      {
+        "path": "src/domain/shapes/Shape.ts",
+        "category": "kernel",
+        "responsibility": "Exports Shape",
+        "lines": 58,
+        "complexity": 27
+      },
+      {
+        "path": "src/domain/shapes/Text.ts",
+        "category": "plugin",
+        "responsibility": "Exports Text",
+        "lines": 31,
+        "complexity": 8
+      },
+      {
+        "path": "src/infrastructure/FileDocumentStore.ts",
+        "category": "assembly",
+        "responsibility": "Exports FileDocumentStore",
+        "lines": 26,
+        "complexity": 6
+      },
+      {
+        "path": "src/infrastructure/SvgCodec.ts",
+        "category": "assembly",
+        "responsibility": "Exports SvgCodec",
+        "lines": 110,
+        "complexity": 57
+      },
+      {
+        "path": "src/main.ts",
+        "category": "assembly",
+        "responsibility": "Module entry or assembly",
+        "lines": 10,
+        "complexity": 0
+      }
+    ],
+    "totals": {
+      "kernel": {
+        "lines": 504,
+        "complexity": 179
+      },
+      "assembly": {
+        "lines": 204,
+        "complexity": 85
+      },
+      "plugin": {
+        "lines": 255,
+        "complexity": 60
+      }
+    }
+  },
+  "after": {
+    "ref": "f004647",
+    "revision": "f00464753a45efb5d236826f6f4dec639401ef7b",
+    "files": [
+      {
+        "path": "plugins/builtin-shapes/BuiltinProvider.ts",
+        "category": "plugin",
+        "responsibility": "Exports BuiltinProvider",
+        "lines": 29,
+        "complexity": 13
+      },
+      {
+        "path": "plugins/builtin-shapes/BuiltinShapesPlugin.ts",
+        "category": "plugin",
+        "responsibility": "Exports BuiltinShapesPlugin",
+        "lines": 22,
+        "complexity": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/Circle.ts",
+        "category": "plugin",
+        "responsibility": "Exports Circle",
+        "lines": 10,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/builtin-shapes/Ellipse.ts",
+        "category": "plugin",
+        "responsibility": "Exports Ellipse",
+        "lines": 10,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/builtin-shapes/GeometricShape.ts",
+        "category": "plugin",
+        "responsibility": "Exports GeometricShape",
+        "lines": 47,
+        "complexity": 27
+      },
+      {
+        "path": "plugins/builtin-shapes/Line.ts",
+        "category": "plugin",
+        "responsibility": "Exports Line",
+        "lines": 13,
+        "complexity": 3
+      },
+      {
+        "path": "plugins/builtin-shapes/Rect.ts",
+        "category": "plugin",
+        "responsibility": "Exports Rect",
+        "lines": 11,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/builtin-shapes/Text.ts",
+        "category": "plugin",
+        "responsibility": "Exports Text",
+        "lines": 31,
+        "complexity": 8
+      },
+      {
+        "path": "plugins/builtin-shapes/index.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 2,
+        "complexity": 0
+      },
+      {
+        "path": "plugins/command-dir/DirCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports DirCommand",
+        "lines": 20,
+        "complexity": 10
+      },
+      {
+        "path": "plugins/command-dir/activate.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 2,
+        "complexity": 0
+      },
+      {
+        "path": "plugins/command-dir/index.ts",
+        "category": "plugin",
+        "responsibility": "Exports DirPlugin",
+        "lines": 6,
+        "complexity": 3
+      },
+      {
+        "path": "plugins/command-stats/StatsCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports StatsCommand",
+        "lines": 25,
+        "complexity": 6
+      },
+      {
+        "path": "plugins/command-stats/StatsPlugin.ts",
+        "category": "plugin",
+        "responsibility": "Exports StatsPlugin",
+        "lines": 8,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/command-stats/activate.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 2,
+        "complexity": 0
+      },
+      {
+        "path": "plugins/command-stats/index.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 1,
+        "complexity": 0
+      },
+      {
+        "path": "plugins/shape-box/Box.ts",
+        "category": "plugin",
+        "responsibility": "Exports Box",
+        "lines": 77,
+        "complexity": 33
+      },
+      {
+        "path": "plugins/shape-box/BoxAttribute.ts",
+        "category": "plugin",
+        "responsibility": "Exports BoxAttribute",
+        "lines": 18,
+        "complexity": 5
+      },
+      {
+        "path": "plugins/shape-box/BoxPlugin.ts",
+        "category": "plugin",
+        "responsibility": "Exports BoxPlugin",
+        "lines": 13,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/shape-box/BoxProvider.ts",
+        "category": "plugin",
+        "responsibility": "Exports BoxProvider",
+        "lines": 38,
+        "complexity": 10
+      },
+      {
+        "path": "plugins/shape-box/BoxTypeLabel.ts",
+        "category": "plugin",
+        "responsibility": "Exports BoxTypeLabel",
+        "lines": 7,
+        "complexity": 2
+      },
+      {
+        "path": "plugins/shape-box/index.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 2,
+        "complexity": 0
+      },
+      {
+        "path": "plugins/tree-modified-star/ModifiedStar.ts",
+        "category": "plugin",
+        "responsibility": "Exports ModifiedStar",
+        "lines": 47,
+        "complexity": 24
+      },
+      {
+        "path": "plugins/tree-modified-star/ModifiedStarPlugin.ts",
+        "category": "plugin",
+        "responsibility": "Exports ModifiedStarPlugin",
+        "lines": 8,
+        "complexity": 1
+      },
+      {
+        "path": "plugins/tree-modified-star/index.ts",
+        "category": "plugin",
+        "responsibility": "Module entry or assembly",
+        "lines": 2,
+        "complexity": 0
+      },
+      {
+        "path": "src/application/Editor.ts",
+        "category": "kernel",
+        "responsibility": "Exports Editor",
+        "lines": 106,
+        "complexity": 35
+      },
+      {
+        "path": "src/application/EditorSession.ts",
+        "category": "kernel",
+        "responsibility": "Exports EditorSession",
+        "lines": 20,
+        "complexity": 6
+      },
+      {
+        "path": "src/application/History.ts",
+        "category": "kernel",
+        "responsibility": "Exports History",
+        "lines": 56,
+        "complexity": 11
+      },
+      {
+        "path": "src/application/HistoryEntry.ts",
+        "category": "kernel",
+        "responsibility": "Exports HistoryEntry",
+        "lines": 11,
+        "complexity": 1
+      },
+      {
+        "path": "src/application/ShapeFactory.ts",
+        "category": "kernel",
+        "responsibility": "Exports ShapeFactory",
+        "lines": 19,
+        "complexity": 7
+      },
+      {
+        "path": "src/application/TreeFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Exports TreeFormatter",
+        "lines": 36,
+        "complexity": 11
+      },
+      {
+        "path": "src/application/commands/AddToCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports AddToCommand",
+        "lines": 17,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/Command.ts",
+        "category": "plugin",
+        "responsibility": "Exports Command",
+        "lines": 6,
+        "complexity": 0
+      },
+      {
+        "path": "src/application/commands/CommandArguments.ts",
+        "category": "plugin",
+        "responsibility": "Exports CommandArguments",
+        "lines": 15,
+        "complexity": 8
+      },
+      {
+        "path": "src/application/commands/CreateCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports CreateCommand",
+        "lines": 24,
+        "complexity": 5
+      },
+      {
+        "path": "src/application/commands/DeleteCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports DeleteCommand",
+        "lines": 18,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/GroupCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports GroupCommand",
+        "lines": 15,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/commands/MoveCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports MoveCommand",
+        "lines": 17,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/commands/ReorderCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports ReorderCommand",
+        "lines": 17,
+        "complexity": 4
+      },
+      {
+        "path": "src/application/commands/ScaleCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports ScaleCommand",
+        "lines": 20,
+        "complexity": 6
+      },
+      {
+        "path": "src/application/commands/SetCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports SetCommand",
+        "lines": 21,
+        "complexity": 5
+      },
+      {
+        "path": "src/application/commands/UngroupCommand.ts",
+        "category": "plugin",
+        "responsibility": "Exports UngroupCommand",
+        "lines": 13,
+        "complexity": 3
+      },
+      {
+        "path": "src/application/ports/DocumentStore.ts",
+        "category": "kernel",
+        "responsibility": "Exports DocumentStore",
+        "lines": 6,
+        "complexity": 0
+      },
+      {
+        "path": "src/cli/Repl.ts",
+        "category": "assembly",
+        "responsibility": "Exports Repl",
+        "lines": 29,
+        "complexity": 8
+      },
+      {
+        "path": "src/cli/Tokenizer.ts",
+        "category": "assembly",
+        "responsibility": "Exports Tokenizer",
+        "lines": 29,
+        "complexity": 14
+      },
+      {
+        "path": "src/domain/EditorError.ts",
+        "category": "kernel",
+        "responsibility": "Exports EditorError",
+        "lines": 12,
+        "complexity": 5
+      },
+      {
+        "path": "src/domain/SvgDocument.ts",
+        "category": "kernel",
+        "responsibility": "Exports SvgDocument",
+        "lines": 108,
+        "complexity": 47
+      },
+      {
+        "path": "src/domain/shapes/Group.ts",
+        "category": "kernel",
+        "responsibility": "Exports Group",
+        "lines": 40,
+        "complexity": 18
+      },
+      {
+        "path": "src/domain/shapes/Shape.ts",
+        "category": "kernel",
+        "responsibility": "Exports Shape",
+        "lines": 70,
+        "complexity": 37
+      },
+      {
+        "path": "src/extensions/AttributeHandler.ts",
+        "category": "kernel",
+        "responsibility": "Exports AttributeHandler",
+        "lines": 7,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/Command.ts",
+        "category": "kernel",
+        "responsibility": "Exports Command",
+        "lines": 8,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/DirectoryReader.ts",
+        "category": "kernel",
+        "responsibility": "Exports DirectoryEntry, DirectoryReader",
+        "lines": 8,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/ExecutionContext.ts",
+        "category": "kernel",
+        "responsibility": "Exports ExecutionContext",
+        "lines": 15,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/ExtensionRegistry.ts",
+        "category": "kernel",
+        "responsibility": "Exports ExtensionRegistry",
+        "lines": 125,
+        "complexity": 83
+      },
+      {
+        "path": "src/extensions/Plugin.ts",
+        "category": "kernel",
+        "responsibility": "Exports Contributions, PluginManifest, PluginContext, Plugin",
+        "lines": 24,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/ShapeProvider.ts",
+        "category": "kernel",
+        "responsibility": "Exports ShapeRecord, ShapeProvider",
+        "lines": 13,
+        "complexity": 0
+      },
+      {
+        "path": "src/extensions/TreeDecorator.ts",
+        "category": "kernel",
+        "responsibility": "Exports EditorEvent, TreeContext, TreeDecorator",
+        "lines": 15,
+        "complexity": 0
+      },
+      {
+        "path": "src/host/BuiltinCommand.ts",
+        "category": "assembly",
+        "responsibility": "Exports BuiltinCommand",
+        "lines": 7,
+        "complexity": 2
+      },
+      {
+        "path": "src/host/BuiltinCommandsPlugin.ts",
+        "category": "assembly",
+        "responsibility": "Exports BuiltinCommandsPlugin",
+        "lines": 50,
+        "complexity": 24
+      },
+      {
+        "path": "src/host/PluginLoader.ts",
+        "category": "assembly",
+        "responsibility": "Exports PluginLoader",
+        "lines": 42,
+        "complexity": 23
+      },
+      {
+        "path": "src/host/bootstrap.ts",
+        "category": "assembly",
+        "responsibility": "Module entry or assembly",
+        "lines": 39,
+        "complexity": 6
+      },
+      {
+        "path": "src/infrastructure/FileDocumentStore.ts",
+        "category": "assembly",
+        "responsibility": "Exports FileDocumentStore",
+        "lines": 26,
+        "complexity": 6
+      },
+      {
+        "path": "src/infrastructure/NodeDirectoryReader.ts",
+        "category": "assembly",
+        "responsibility": "Exports NodeDirectoryReader",
+        "lines": 11,
+        "complexity": 7
+      },
+      {
+        "path": "src/infrastructure/SvgCodec.ts",
+        "category": "assembly",
+        "responsibility": "Exports SvgCodec",
+        "lines": 101,
+        "complexity": 50
+      },
+      {
+        "path": "src/main.ts",
+        "category": "assembly",
+        "responsibility": "Module entry or assembly",
+        "lines": 26,
+        "complexity": 1
+      },
+      {
+        "path": "src/public.ts",
+        "category": "kernel",
+        "responsibility": "Module entry or assembly",
+        "lines": 12,
+        "complexity": 0
+      }
+    ],
+    "totals": {
+      "kernel": {
+        "lines": 711,
+        "complexity": 261
+      },
+      "assembly": {
+        "lines": 360,
+        "complexity": 141
+      },
+      "plugin": {
+        "lines": 634,
+        "complexity": 197
+      }
+    }
+  },
+  "delta": {
+    "kernel": {
+      "lines": 207,
+      "complexity": 82
+    },
+    "assembly": {
+      "lines": 156,
+      "complexity": 56
+    },
+    "plugin": {
+      "lines": 379,
+      "complexity": 137
+    }
+  }
+}
