@@ -114,13 +114,17 @@ export class ExtensionRegistry {
   private shapeKey(shape:Shape):string {
     return JSON.stringify([shape.id,shape.kind,shape.getSerializationAttributes(),shape.textContent,shape.children.map(child=>this.shapeKey(child))]);
   }
-  decorate(shapeId: string | undefined, context: TreeContext): string {
-    return [...this.decorators.entries()].map(([name, decorator]) => {
+  prepareTree(context: TreeContext): (shapeId: string | undefined) => string {
+    // One isolated view per extension per render. A lookup per row replaces a full tree scan.
+    const views = [...this.decorators.entries()].map(([name, decorator]) => {
+      const document = context.document.clone();
+      const nodes = new Map(document.all().map(shape => [shape.id, shape]));
+      const view: TreeContext = { document, savedDocument: context.savedDocument?.clone() };
+      return { name, decorator, nodes, view };
+    });
+    return shapeId => views.map(({ name, decorator, nodes, view }) => {
       try {
-        const copy = context.document.clone();
-        const token = decorator.decorate(shapeId === undefined ? undefined : copy.find(shapeId), {
-          document: copy, savedDocument: context.savedDocument?.clone(),
-        });
+        const token = decorator.decorate(shapeId === undefined ? undefined : nodes.get(shapeId), view);
         if (typeof token !== 'string' || /[\r\n]/.test(token)) throw new Error('expected a single-line string');
         return token;
       } catch (error) { throw new EditorError(`tree decorator failed: ${name} (${error instanceof Error ? error.message : String(error)})`); }

@@ -5,6 +5,7 @@ export interface EditorEvent {
   readonly document: SvgDocument;
   readonly savedDocument?: SvgDocument;
 }
+/** One private snapshot per decorator per rendering. Treat both documents as read-only. */
 export interface TreeContext {
   readonly document: SvgDocument;
   readonly savedDocument?: SvgDocument;

@@ -5,6 +5,7 @@ import type { EditorEvent, Shape, TreeContext, TreeDecorator } from '../../src/p
 export class ModifiedStar implements TreeDecorator {
   private baseline?: SvgDocument;
   private modified?: Set<string | undefined>;
+  private readonly initialChecks = new WeakMap<TreeContext, Set<string | undefined>>();
 
   onEvent(event: EditorEvent): void {
     const reset = event.kind === 'init' || event.kind === 'read' || event.kind === 'save';
@@ -17,7 +18,11 @@ export class ModifiedStar implements TreeDecorator {
 
   decorate(shape: Shape | undefined, context: TreeContext): string {
     // A decorator activated after an edit may not have received an event yet.
-    const modified = this.modified ?? this.changes(context.document, context.savedDocument);
+    let modified = this.modified ?? this.initialChecks.get(context);
+    if (!modified) {
+      modified = this.changes(context.document, context.savedDocument);
+      this.initialChecks.set(context, modified);
+    }
     return modified.has(shape?.id) ? '*' : '';
   }
 

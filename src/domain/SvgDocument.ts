@@ -22,8 +22,13 @@ export class SvgDocument {
     this.canvasHeight = height;
   }
   all(): Shape[] {
-    const visit = (shape: Shape): Shape[] => [shape, ...shape.children.flatMap(visit)];
-    return this.children.flatMap(visit);
+    const result: Shape[] = [];
+    const visit = (shape: Shape): void => {
+      result.push(shape);
+      shape.children.forEach(visit);
+    };
+    this.children.forEach(visit);
+    return result;
   }
   find(id: string): Shape {
     const shape = this.all().find(item => item.id === id);
