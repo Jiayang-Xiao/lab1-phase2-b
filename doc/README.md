@@ -144,7 +144,7 @@ package "CLI core" {
 
 [机器生成的差异和输出摘要](../docs/evidence/member-b/verification.json)列出每个父提交、实际变更文件、插件树和输出哈希。脚本使用 Git 和 tar 还原不同提交，固定工作目录，结果保存在目录外。四个[回放输入](transcript)分别验证 §6 基础会话、§6.1 版本 B、stats/dir 查询以及保存与撤销。输入只有命令和注释，[预期输出](transcript/expected)与 [other.svg](transcript/other.svg) 独立保存。比较标准输出、错误输出和 SVG 原始字节。
 
-关闭全部可选插件后，`test/assembly.test.ts` 从真实历史导出 Phase 1，比较帮助、两组会话和保存的 SVG。保留原 CLI 的树间距以及显式设置的 `stroke=black`。启用星号时，首次保存前的新节点带星。禁用该插件即可单独观察原题中的 `(box)` 标签。
+关闭全部可选插件后，`test/assembly.test.ts` 从真实历史导出 Phase 1，比较帮助、三组会话和保存的 SVG。其中[第三组](transcript/cli-review.txt)取自 DeepSeek 独立审查生成的 87 条命令，含非法参数、历史操作与文件错误。保留原 CLI 的树间距以及显式设置的 `stroke=black`。启用星号时，首次保存前的新节点带星。禁用该插件即可单独观察原题中的 `(box)` 标签。
 
 ### 质量保证
 

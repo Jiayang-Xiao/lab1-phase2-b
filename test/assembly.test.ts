@@ -52,14 +52,19 @@ test('no-extension Phase 2 output matches the actual committed Phase 1 baseline 
     await symlink(join(project,'node_modules'),join(checkout,'node_modules'),'junction');
     const fixtures = join(project, 'doc/transcript');
     await writeFile(join(working,'other.svg'),await readFile(join(fixtures,'other.svg')));
-    for (const [session,output] of [['examples/round2.commands','replay.svg'],['doc/transcript/cli-1.txt','demo.svg']] as const) {
-      const input = 'help\n' + await readFile(join(project,session),'utf8');
+    for (const [session, output, prefix] of [
+      ['examples/round2.commands', 'replay.svg', 'help\n'],
+      ['doc/transcript/cli-1.txt', 'demo.svg', 'help\n'],
+      ['doc/transcript/cli-review.txt', 'replay.svg', ''],
+    ] as const) {
+      const input = prefix + await readFile(join(project,session),'utf8');
       const before = run(join(checkout,'src/main.ts'),working,input);
       const svg = await readFile(join(working,output));
       await rm(join(working,output));
       const after = run(join(project,'src/main.ts'),working,input,['--config',join(project,'plugins.disabled.json')]);
       assert.deepEqual(after,before);
       assert.deepEqual(await readFile(join(working,output)),svg);
+      await rm(join(working,output));
     }
     // Check actual Phase 1 diagnostics and the document left after every failed read.
     const inputs = [
