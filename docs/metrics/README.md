@@ -1,5 +1,13 @@
 # CLI 历史指标
 
+成员 B 集成阶段的[清单](member-b/files.md)及[指标](member-b/metrics.json)对比 `1ba8f92` 和 `f004647`。默认几何叶子与其基类已迁到 `plugins/builtin-shapes`，归入插件，通用 Group 和 Shape 仍属内核。历史基线中 GeometricShape 原归内核，因此增量包括分类迁移。之后的测试、回放工具与文档不计入运行源码。
+
+```powershell
+npm run metrics -- --from 1ba8f9243564bd01e01fda31926e74530febee3a --to f004647 --output docs/metrics/member-b
+```
+
+下面保留 A 阶段的计算口径和发布说明。
+
 数字仅由 scripts/metrics.mjs 从 Git 历史生成，不扫描未提交工作区作为正式指标。包含文件清单、导出符号所表示的职责、物理行数与圈复杂度，按 kernel/assembly/plugin 分类。
 
 - 范围：src/ 与 plugins/ 的已跟踪 .ts/.js/.mjs，不含 .d.ts。
