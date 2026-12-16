@@ -5,6 +5,43 @@ import {SvgCodec} from '../src/infrastructure/SvgCodec.js';
 import {Tokenizer} from '../src/cli/Tokenizer.js';
 import type {ShapeProvider,PluginContext} from '../src/public.js';
 import {ProbeGroup} from './fixtures/ProbeGroup.js';
+import { Group, SvgDocument } from '../src/public.js';
+
+test('a provider cannot silently substitute the wrong logical kind at creation', async () => {
+  const { registry, editor } = await createHost();
+  assert.ok(await registry.activate({ activate(c) {
+    c.registerShape('special', {
+      type: 'special', create: id => new Group(id), read: record => new Group(record.id),
+    });
+  } }, { name: 'bad-kind', contributes: { shapes: ['special'] } }));
+  await editor.execute(['init']);
+  await assert.rejects(editor.execute(['create', 'special', 'a']), /changed the requested kind/);
+  assert.deepEqual(editor.document().all(), []);
+});
+
+test('parent links follow container operations and invalid plugin back-references are rejected', () => {
+  const doc = new SvgDocument();
+  const from = new Group('from'), to = new Group('to'), child = new Group('child');
+  from.append(child);
+  doc.add(from);
+  doc.add(to);
+  assert.equal('attachTo' in child, false);
+  doc.addTo('to', 'child');
+  assert.equal(child.parent, to);
+  assert.deepEqual(from.children, []);
+  doc.validate();
+  to.remove(child);
+  assert.equal(child.parent, null);
+  doc.validate();
+  class BrokenContainer extends Group {
+    breakLink() { BrokenContainer.setParent(this.children[0]!, null); }
+  }
+  const malformed = new BrokenContainer('broken');
+  malformed.append(child);
+  doc.add(malformed);
+  malformed.breakLink();
+  assert.throws(() => doc.validate(), /inconsistent parent: child/);
+});
 
 test('composite test provider uses only public contracts: create/read/serialize/clone/guards and whole-subtree IDs',async()=>{
   const host=await createHost(),run=(s:string)=>host.editor.execute(new Tokenizer().parse(s));

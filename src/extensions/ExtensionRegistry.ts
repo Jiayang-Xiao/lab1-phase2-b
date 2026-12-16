@@ -103,6 +103,7 @@ export class ExtensionRegistry {
     if(!provider) throw new EditorError(`unknown shape type: ${type} (is the plugin loaded?)`);
     const shape=provider.create(id,args);
     if(shape.id!==id) throw new EditorError('shape provider changed the requested id');
+    if (shape.kind !== type) throw new EditorError('shape provider changed the requested kind');
     shape.validate();return shape;
   }
   attributeValue(document: SvgDocument, id: string, attr: string): string | undefined {
