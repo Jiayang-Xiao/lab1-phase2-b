@@ -253,8 +253,8 @@
     }
   },
   "after": {
-    "ref": "288a9c8",
-    "revision": "288a9c81cf6556f4f681ff397b8c40236a3c6262",
+    "ref": "5402738",
+    "revision": "54027388f4a9ec080bb286e4196bdcc8cbf0b30b",
     "files": [
       {
         "path": "plugins/builtin-shapes/BuiltinProvider.ts",
@@ -463,7 +463,7 @@
         "path": "src/application/ShapeFactory.ts",
         "category": "kernel",
         "responsibility": "集中处理图形创建和读入构造",
-        "lines": 23,
+        "lines": 26,
         "complexity": 11
       },
       {
@@ -631,8 +631,8 @@
         "path": "src/extensions/ExtensionRegistry.ts",
         "category": "kernel",
         "responsibility": "暂存并核对注册项，分发命令、图形、属性和树标签",
-        "lines": 125,
-        "complexity": 83
+        "lines": 126,
+        "complexity": 84
       },
       {
         "path": "src/extensions/Plugin.ts",
@@ -645,7 +645,7 @@
         "path": "src/extensions/ShapeProvider.ts",
         "category": "kernel",
         "responsibility": "约定图形构造与 SVG 记录读入协议",
-        "lines": 15,
+        "lines": 16,
         "complexity": 0
       },
       {
@@ -721,8 +721,8 @@
     ],
     "totals": {
       "kernel": {
-        "lines": 717,
-        "complexity": 265
+        "lines": 722,
+        "complexity": 266
       },
       "assembly": {
         "lines": 360,
@@ -736,8 +736,8 @@
   },
   "delta": {
     "kernel": {
-      "lines": 213,
-      "complexity": 86
+      "lines": 218,
+      "complexity": 87
     },
     "assembly": {
       "lines": 156,

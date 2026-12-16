@@ -150,6 +150,6 @@ package "CLI core" {
 
 `npm run typecheck` 覆盖实现和测试。`npm test` 包含插件独立测试、宿主集成和真实 Phase 1 命令行对照。`test/assembly.test.ts` 还比较了分组混入文本、CDATA、嵌套标签、错误标记与合法空白。`test/readback.test.ts` 在读入失败后继续执行重做、撤销和无参数保存，检查会话是否仍指向原文件。`test/stats.test.ts` 用两个共享 SVG 标签的测试插件类型验证统计边界。最后用 `npm run verify:b` 复验不同装配和历史差异并核对[当前验收记录](../docs/evidence/README.md)。
 
-[指标清单](../docs/metrics/member-b/files.md)和[分类增量](../docs/metrics/member-b/metrics.json)由 [metrics.mjs](../scripts/metrics.mjs) 读取 `1ba8f92` 与 `288a9c8` 生成。框架引入注册、校验与事务成本，插件区承担图形、命令和显示规则。旧几何基类随插件迁移，分类变化会影响数字。评估扩展成本应同时看每个接入提交的差异。正式 `final` 到 `p2` 数据须在小组确认标签后生成。
+[指标清单](../docs/metrics/member-b/files.md)和[分类增量](../docs/metrics/member-b/metrics.json)由 [metrics.mjs](../scripts/metrics.mjs) 读取 `1ba8f92` 与 `5402738` 生成。框架引入注册、校验与事务成本，插件区承担图形、命令和显示规则。旧几何基类随插件迁移，分类变化会影响数字。评估扩展成本应同时看每个接入提交的差异。正式 `final` 到 `p2` 数据须在小组确认标签后生成。
 
 [协作、人工评审、AI 建议纠正和待办](member-b-review.md) · [流程图](../docs/evidence/member-b/flowchart-box.svg) · [交互回放](../docs/evidence/member-b/undo-demo.html)

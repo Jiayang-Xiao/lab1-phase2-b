@@ -14,6 +14,19 @@
 
 开发和自动测试由 AI 协助执行。人工确认范围如上，未将自动比对记作本人逐条操作，也未代替 A 签署交叉评审。
 
+### 人工决定与验证入口
+
+下列引文摘自 B 在本次协作中的实际选择或回复，仅保留与决定有关的文字。右侧链接用于复现效果。未确认的事项单独保留。
+
+| 人工输入摘录 | 落地与证据 |
+|---|---|
+| “文字、所在的框、上层分组和画布都标星，便于定位变化” | [保存点与逐行断言](../test/tree-plugins.test.ts)检查四级标记、同级矩形和未改分组，同时检查撤销消星。[输出样本](transcript/expected/cli-dirty.stdout.txt)可直接对照。 |
+| “拒绝打开这个文件，说明缺了什么，保留当前文档” | [读回决策](adr/003-provider-readback.md)与[框体测试](../test/box.test.ts)检查缺少文字、矩形类型错误、重复 id、错误后重做。 |
+| “已看过，两个框的颜色、文字和连接线符合预期，但是撤销的效果我该怎么观察” | 人工确认仅覆盖静态流程图。随后增加[交互回放](../docs/evidence/member-b/undo-demo.html)和[导出校验](../scripts/undo-demo.mjs)。撤销顺序由程序比对。 |
+| “暂不确定，保留迁移说明并交给 A 核对” | 仓库外插件的情况尚未确认。已记录[旧容器和标签迁移方法](plugin-migration.md)，由 A 核对兼容性。 |
+
+[第二轮复查的失败与通过记录](review-followup.md)列出脚本实际重放的五个反例、版本与断言，作为自动验证证据。
+
 ## 如何解释这个例子
 
 图中的两个节点和一条连线共有八个图形元素。最外层一个分组，两个框各包含一个矩形和一段文字，再加一条线。`stats` 应得到 `rect: 2  text: 2  line: 1  (total 5, containers 3)`。`arrow1` 是原题规定的直线，名称不产生箭头。
@@ -34,7 +47,7 @@
 使用包含全部演示分支的 Git bundle，建议 Node.js 24、npm、Git 和 tar。不要使用浅克隆或只获取一个分支。下面的 `review-b` 是新的独立验收目录。
 
 ```powershell
-git clone -b phase2/member-b ./lab1-member-b-reviewed.bundle review-b
+git clone -b phase2/member-b ./lab1-member-b-rechecked.bundle review-b
 Set-Location review-b
 npm ci
 npm run typecheck

@@ -1,6 +1,6 @@
 # CLI 历史指标
 
-[成员 B 文件及职责](member-b/files.md)和[分类增量](member-b/metrics.json)使用 Phase 1 基线 `1ba8f92` 与 B 复核后的运行源码 `288a9c8`。另保留[框架阶段](framework/files.md)和[A 交接阶段](member-a/files.md)的对照。本次按原始提交重新生成两份早期清单，逐文件检查路径、类别、物理行数与复杂度均未变化。
+[成员 B 文件及职责](member-b/files.md)和[分类增量](member-b/metrics.json)使用 Phase 1 基线 `1ba8f92` 与 B 复核后的运行源码 `5402738`。另保留[框架阶段](framework/files.md)和[A 交接阶段](member-a/files.md)的对照。本次按原始提交重新生成两份早期清单，逐文件检查路径、类别、物理行数与复杂度均未变化。
 
 [脚本](../../scripts/metrics.mjs)从 Git 历史取数，用[职责表](../../scripts/metric-roles.json)按文件路径补充中文说明。职责是按源码记录的文字，不参与数字计算。遇到新文件未说明职责时脚本会指出路径。生成结果的 JSON 保留两端完整哈希、全部明细、汇总与增量，Markdown 按目标版本列出文件。
 
@@ -8,7 +8,7 @@
 $base = '1ba8f9243564bd01e01fda31926e74530febee3a'
 npm run metrics -- --from $base --to 9b4a358f9d52d97b99ca1724d9eb2eebf73f1799 --output docs/metrics/framework
 npm run metrics -- --from $base --to ef2f4cc93ff8c73ef5c291284441703aa93f4fbe --output docs/metrics/member-a
-npm run metrics -- --from $base --to 288a9c8 --output docs/metrics/member-b
+npm run metrics -- --from $base --to 5402738 --output docs/metrics/member-b
 npm run metrics -- --from $base --to 9dc6a59 --output docs/metrics/framework-review
 ```
 
