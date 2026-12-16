@@ -15,10 +15,14 @@ test('code and configuration assemblies produce byte-identical dir output in a f
   const directory=await mkdtemp(join(tmpdir(),'svg-assembly-'));
   try {
     await mkdir(join(directory,'folder'));await writeFile(join(directory,'.hidden'),'x');await writeFile(join(directory,'file.txt'),'x');
-    const main=join(project,'src/main.ts'),input='dir\nhelp\ninit\ncreate rect r 1 2 3 4\nstats\nundo\ndir\nstats\nredo\nshow r\n';
+    const main=join(project,'src/main.ts'),input='dir\ninit\ncreate rect r 1 2 3 4\nstats\nundo\ndir\nstats\nredo\nshow r\n';
     const code=run(main,directory,input),config=run(main,directory,input,['--config',join(project,'plugins.config.json')]);
     assert.deepEqual(config,code);
-    assert.match(code.stdout,/^stats$/m);
+    for (const args of [[], ['--config',join(project,'plugins.config.json')]]) {
+      const help = run(main,directory,'help\n',args);
+      assert.match(help.stdout,/^dir$/m);
+      assert.match(help.stdout,/^stats$/m);
+    }
     assert.match(code.stdout,/rect: 1  \(total 1, containers 0\)/);
     assert.match(code.stdout,/\[DIR\]  folder\r?\n\[FILE\]  .hidden\r?\n\[FILE\]  file.txt/);
     assert.equal(code.stderr,'');
@@ -46,10 +50,17 @@ test('no-extension Phase 2 output matches the actual committed Phase 1 baseline 
       await writeFile(join(checkout,path),git(['show',baseline+':'+path]));
     }
     await symlink(join(project,'node_modules'),join(checkout,'node_modules'),'junction');
-    const input='help\n'+await readFile(join(project,'examples/round2.commands'),'utf8');
-    const before=run(join(checkout,'src/main.ts'),working,input);
-    const after=run(join(project,'src/main.ts'),working,input,['--config',join(project,'plugins.disabled.json')]);
-    assert.deepEqual(after,before);
+    const fixtures = join(project, 'doc/transcript');
+    await writeFile(join(working,'other.svg'),await readFile(join(fixtures,'other.svg')));
+    for (const [session,output] of [['examples/round2.commands','replay.svg'],['doc/transcript/cli-1.txt','demo.svg']] as const) {
+      const input = 'help\n' + await readFile(join(project,session),'utf8');
+      const before = run(join(checkout,'src/main.ts'),working,input);
+      const svg = await readFile(join(working,output));
+      await rm(join(working,output));
+      const after = run(join(project,'src/main.ts'),working,input,['--config',join(project,'plugins.disabled.json')]);
+      assert.deepEqual(after,before);
+      assert.deepEqual(await readFile(join(working,output)),svg);
+    }
   } finally {
     assert.ok(resolve(directory).startsWith(resolve(tmpdir())+sep) && basename(directory).startsWith('svg-baseline-'));
     await rm(directory,{recursive:true,force:true});
