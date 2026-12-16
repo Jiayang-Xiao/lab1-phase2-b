@@ -16,7 +16,7 @@ export class StatsCommand implements Command {
         containers++;
       } else {
         total++;
-        counts.set(shape.type, (counts.get(shape.type) ?? 0) + 1);
+        counts.set(shape.kind, (counts.get(shape.kind) ?? 0) + 1);
       }
     }
     return [...Array.from(counts, ([type, count]) => `${type}: ${count}`),

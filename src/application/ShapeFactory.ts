@@ -14,6 +14,9 @@ export class ShapeFactory {
     provider.validateContent?.(record, typeof children === 'function' || children.length > 0);
     const shape = provider.read(record, typeof children === 'function' ? children() : children);
     if (shape.id !== record.id) throw new EditorError('shape provider changed the requested id');
+    if (shape.type !== record.tag || shape.kind !== provider.type) {
+      throw new EditorError(`incompatible SVG tag <${record.tag}> for ${provider.type}`);
+    }
     shape.validate();
     return shape;
   }

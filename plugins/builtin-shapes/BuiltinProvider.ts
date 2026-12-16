@@ -13,6 +13,12 @@ export class BuiltinProvider implements ShapeProvider {
   }
 
   validateContent(record: ShapeRecord, hasElements: boolean): void {
+    // Only a group can stand in for an unavailable composite provider.
+    const marker = record.attributes['data-kind'];
+    if (record.tag !== this.type ||
+        (marker !== undefined && (this.content !== 'elements' || !marker.trim() || marker === this.type))) {
+      throw new EditorError('unknown attribute: data-kind');
+    }
     if (this.content === 'elements') {
       if (record.text?.trim()) throw new EditorError('unexpected text outside text element');
     } else if (this.content === 'text') {

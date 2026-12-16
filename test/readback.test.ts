@@ -28,6 +28,11 @@ test('failed SVG imports keep the save point, path, document, decorator and both
     ['<g><g><![CDATA[bad]]></g></g>', /unexpected text outside text element/],
     ['<g data-kind="box">bad<rect id="r"/></g>', /unexpected text outside text element/],
     ['<text><tspan>bad</tspan></text>', /nested text markup is not supported/],
+    ['<g data-kind="rect"/>', /unknown attribute: data-kind/],
+    ['<circle data-kind="text"/>', /unknown attribute: data-kind/],
+    ['<rect data-kind="absent"/>', /unknown attribute: data-kind/],
+    ['<rect data-kind="g"><text>hello</text></rect>', /unknown attribute: data-kind/],
+    ['<g data-kind=""/>', /unknown attribute: data-kind/],
   ] as const) {
     await writeFile(input, '<svg>' + body + '</svg>');
     await assert.rejects(run('read', input), error);
@@ -41,5 +46,5 @@ test('failed SVG imports keep the save point, path, document, decorator and both
   await run('redo');
   await run('save');
   assert.match(await readFile(output, 'utf8'), />first<\/text>/);
-  assert.match(await readFile(input, 'utf8'), /tspan/);
+  assert.equal(await readFile(input, 'utf8'), '<svg><g data-kind=""/></svg>');
 });

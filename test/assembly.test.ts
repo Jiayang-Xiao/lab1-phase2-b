@@ -69,6 +69,10 @@ test('no-extension Phase 2 output matches the actual committed Phase 1 baseline 
       '<g id="g"><![CDATA[not whitespace]]></g>',
       '<text id="t"><tspan>nested</tspan></text>',
       '<rect id="r"><unsupported/></rect>',
+      '<g id="g" data-kind="g"/>',
+      '<rect id="r" data-kind="rect" width="1"/>',
+      '<circle id="c" data-kind="text"/>',
+      '<g id="g" data-kind="rect"/>',
       '<g id="g">  \n <!-- ok --> <text id="t"> keep me </text> \t </g>',
     ];
     const commands = ['init', 'create g old', 'save before.svg'];
