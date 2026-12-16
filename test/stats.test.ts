@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createRequire } from 'node:module';
+import { createHost } from '../src/host/bootstrap.js';
+import plugin from '../plugins/command-stats/activate.js';
+import { Tokenizer } from '../src/cli/Tokenizer.js';
+
+test('stats is optional, advertises its syntax, and preserves undo and redo', async () => {
+  const host = await createHost();
+  const run = (line: string) => host.editor.execute(new Tokenizer().parse(line));
+  await assert.rejects(run('stats'), /unknown command: stats/);
+  assert.doesNotMatch(await run('help'), /^stats$/m);
+  const manifest = createRequire(import.meta.url)('../plugins/command-stats/package.json');
+  assert.ok(await host.registry.activate(plugin, manifest));
+  assert.match(await run('help'), /^stats$/m);
+  await assert.rejects(run('dir'), /unknown command: dir/);
+  await assert.rejects(run('stats'), /no document/);
+  await run('init');
+  assert.equal(await run('stats'), '(total 0, containers 0)');
+  await run('create g outer');
+  await run('create text t 1 2 "title" in outer');
+  await run('create circle c 1 2 3');
+  const before = await run('tree');
+  assert.equal(await run('stats'), 'text: 1  circle: 1  (total 2, containers 1)');
+  await run('undo');
+  assert.equal(await run('stats'), 'text: 1  (total 1, containers 1)');
+  await assert.rejects(run('stats extra'), /does not accept arguments/);
+  await run('redo');
+  assert.equal(await run('tree'), before);
+});

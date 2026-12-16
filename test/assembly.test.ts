@@ -15,13 +15,16 @@ test('code and configuration assemblies produce byte-identical dir output in a f
   const directory=await mkdtemp(join(tmpdir(),'svg-assembly-'));
   try {
     await mkdir(join(directory,'folder'));await writeFile(join(directory,'.hidden'),'x');await writeFile(join(directory,'file.txt'),'x');
-    const main=join(project,'src/main.ts'),input='dir\nhelp\ninit\ncreate rect r 1 2 3 4\nundo\ndir\nredo\nshow r\n';
+    const main=join(project,'src/main.ts'),input='dir\nhelp\ninit\ncreate rect r 1 2 3 4\nstats\nundo\ndir\nstats\nredo\nshow r\n';
     const code=run(main,directory,input),config=run(main,directory,input,['--config',join(project,'plugins.config.json')]);
     assert.deepEqual(config,code);
+    assert.match(code.stdout,/^stats$/m);
+    assert.match(code.stdout,/rect: 1  \(total 1, containers 0\)/);
     assert.match(code.stdout,/\[DIR\]  folder\r?\n\[FILE\]  .hidden\r?\n\[FILE\]  file.txt/);
     assert.equal(code.stderr,'');
-    const disabled=run(main,directory,'dir\nhelp\n',['--config',join(project,'plugins.disabled.json')]);
-    assert.equal(disabled.stderr.trim(),'error: unknown command: dir');assert.doesNotMatch(disabled.stdout,/^dir$/m);
+    const disabled=run(main,directory,'dir\nstats\nhelp\n',['--config',join(project,'plugins.disabled.json')]);
+    assert.equal(disabled.stderr.trim(),'error: unknown command: dir\nerror: unknown command: stats');
+    assert.doesNotMatch(disabled.stdout,/^(dir|stats)$/m);
   } finally {
     assert.ok(resolve(directory).startsWith(resolve(tmpdir())+sep) && basename(directory).startsWith('svg-assembly-'));
     await rm(directory,{recursive:true,force:true});
